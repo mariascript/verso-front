@@ -1,69 +1,98 @@
-import Image from "next/image";
+import { BookShowcase } from "@/components/book-showcase";
+import { ReviewsAndLists } from "@/components/reviews-and-lists";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { TrendingBookCard, type TrendingBookCardProps } from "@/components/trending-book-card";
+
+const trending: TrendingBookCardProps[] = [
+  { readers: "1,2 mil", rating: "4,5", reviews: "86" },
+  { readers: "980", rating: "4,2", reviews: "54", cover: "sage" },
+  { readers: "2,4 mil", rating: "4,8", reviews: "131", cover: "terracotta" },
+  { readers: "760", rating: "4,1", reviews: "39" },
+  { readers: "1,8 mil", rating: "4,6", reviews: "102" },
+  { readers: "640", rating: "3,9", reviews: "27" },
+];
+
+function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="flex items-end justify-between gap-6">
+      <div>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{eyebrow}</p>
+        <h2 className="mt-3 text-4xl leading-tight font-bold text-primary lg:text-5xl">
+          {title}
+        </h2>
+      </div>
+      <a
+        href="#"
+        className="shrink-0 whitespace-nowrap text-sm font-medium text-secondary transition-colors hover:text-primary"
+      >
+        Ver todos →
+      </a>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <SiteHeader />
+
+      <main className="pt-18">
+        <section className="bg-surface">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-14 px-6 py-24 lg:grid-cols-2 lg:items-center lg:gap-24 lg:px-10 lg:py-32">
+            <div className="pb-4 lg:pb-8">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">
+                Sua comunidade literária
+              </p>
+              <h1 className="mt-5 text-5xl leading-[1.05] font-bold text-primary lg:text-6xl">
+                Um lugar para as histórias que você lê.
+              </h1>
+              <p className="mt-5 text-lg text-primary/60">
+                Descubra livros, compartilhe leituras e encontre pessoas que leem
+                com você.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-surface transition-colors hover:bg-secondary"
+                >
+                  Criar conta
+                </button>
+                <a
+                  href="#"
+                  className="rounded-full border border-secondary px-6 py-3 text-sm font-medium text-primary transition-colors hover:bg-background"
+                >
+                  Explorar livros
+                </a>
+              </div>
+            </div>
+
+            <div className="flex justify-center lg:justify-end">
+              <BookShowcase />
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-background">
+          <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
+            <SectionHeader eyebrow="Nesta semana" title="Em alta esta semana" />
+            <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-5">
+              {trending.map((book, index) => (
+                <TrendingBookCard key={index} {...book} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-surface">
+          <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
+            <SectionHeader eyebrow="Da comunidade" title="Resenhas e Listas" />
+            <ReviewsAndLists />
+          </div>
+        </section>
       </main>
-    </div>
+
+      <SiteFooter />
+    </>
   );
 }
