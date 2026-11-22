@@ -1,6 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 
-const footerLinks = ["Explorar", "Comunidade", "Como funciona", "Entrar"];
+const footerLinks = [
+  { label: "Explorar", href: "#" },
+  { label: "Comunidade", href: "#" },
+  { label: "Como funciona", href: "#" },
+  { label: "Entrar", href: "#" },
+];
 
 export function SiteFooter() {
   return (
@@ -8,7 +14,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1440px] px-6 lg:px-10">
         <div className="flex flex-col gap-8 py-14 md:flex-row md:items-center md:justify-between md:gap-12">
           <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-10">
-            <a href="#" className="flex items-center">
+            <Link href="/" className="flex items-center">
               <Image
                 src="/logo.branca.png"
                 alt="Verso"
@@ -16,7 +22,7 @@ export function SiteFooter() {
                 height={40}
                 className="h-8 w-auto object-contain"
               />
-            </a>
+            </Link>
 
             <p className="text-sm leading-6 text-surface">
               Um lugar para as histórias que você lê
@@ -26,14 +32,14 @@ export function SiteFooter() {
           </div>
 
           <nav aria-label="Navegação do rodapé" className="flex flex-wrap items-center gap-6">
-            {footerLinks.map((label) => (
-              <a
+            {footerLinks.map(({ label, href }) => (
+              <Link
                 key={label}
-                href="#"
+                href={href}
                 className="whitespace-nowrap text-sm text-secondary transition-colors hover:text-surface"
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
         </div>

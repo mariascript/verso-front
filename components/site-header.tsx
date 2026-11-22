@@ -1,9 +1,14 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const navLinks = [
-  { label: "Início", active: true },
-  { label: "Explorar" },
-  { label: "Comunidade" },
+  { label: "Início", href: "/" },
+  { label: "Explorar", href: "#" },
+  { label: "Livros", href: "/livros" },
+  { label: "Comunidade", href: "#" },
 ];
 
 function SearchIcon() {
@@ -23,11 +28,13 @@ function SearchIcon() {
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-18 border-b border-primary/10 bg-surface/80 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-8 px-6 lg:px-10">
         <div className="flex items-center gap-8 xl:gap-10">
-          <a href="#" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.vetor.png"
               alt=""
@@ -39,13 +46,16 @@ export function SiteHeader() {
             <span className="font-brand text-lg font-semibold lowercase tracking-tight text-primary">
               verso
             </span>
-          </a>
+          </Link>
 
           <nav aria-label="Navegação principal" className="hidden items-center gap-6 md:flex">
-            {navLinks.map(({ label, active }) => (
-              <a
+            {navLinks.map(({ label, href }) => {
+              const active = href === "/" ? pathname === "/" : href !== "#" && pathname.startsWith(href);
+
+              return (
+              <Link
                 key={label}
-                href="#"
+                href={href}
                 aria-current={active ? "page" : undefined}
                 className={`relative whitespace-nowrap text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-secondary ${
                   active
@@ -54,8 +64,9 @@ export function SiteHeader() {
                 }`}
               >
                 {label}
-              </a>
-            ))}
+              </Link>
+              );
+            })}
           </nav>
         </div>
 
