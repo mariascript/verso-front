@@ -1,0 +1,31 @@
+import api, { temApi } from "@/api/axios";
+
+const listas = [
+  {
+    id: "list-rainy",
+    title: "Livros para ler numa tarde chuvosa",
+    bookCount: 12,
+    covers: ["mist", "sage", "terracotta"],
+  },
+  {
+    id: "list-favorites",
+    title: "Favoritos da comunidade",
+    bookCount: 28,
+    covers: ["mist", "sage", "terracotta"],
+  },
+  {
+    id: "list-first",
+    title: "Primeiras leituras do ano",
+    bookCount: 9,
+    covers: ["mist", "sage", "terracotta"],
+  },
+];
+
+export async function getListas() {
+  if (!temApi()) {
+    return listas;
+  }
+
+  const response = await api.get("/api/lists");
+  return response.data;
+}

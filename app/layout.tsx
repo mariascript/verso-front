@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Poppins } from "next/font/google";
+import Providers from "@/components/Providers";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${poppins.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-primary">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
