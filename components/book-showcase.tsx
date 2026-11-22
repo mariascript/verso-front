@@ -1,9 +1,6 @@
-const covers = [
-  "bg-primary/5",
-  "bg-[#a7b8a9]",
-  "bg-[#c87a58]",
-  "bg-primary/10",
-];
+﻿import { coverClass } from "@/components/cover-class";
+
+const covers = ["empty", "sage", "terracotta", "mist"] as const;
 
 export function BookShowcase() {
   return (
@@ -11,11 +8,11 @@ export function BookShowcase() {
       <div className="flex items-end justify-center lg:justify-end">
         {covers.map((cover, index) => (
           <div
-            key={index}
+            key={cover + index}
             role="img"
             aria-label="Espaço para capa de livro"
             style={{ zIndex: covers.length - index }}
-            className={`relative aspect-[2/3] w-1/4 rounded-xl border-4 border-surface shadow-sm ${cover} ${
+            className={`relative aspect-[2/3] w-1/4 rounded-xl border-4 border-surface shadow-sm ${coverClass(cover)} ${
               index > 0 ? "-ml-5" : ""
             } ${index % 2 === 1 ? "mb-6" : ""}`}
           />

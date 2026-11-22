@@ -1,26 +1,9 @@
-export type TrendingBookCardProps = {
-  readers: string;
-  rating: string;
-  reviews: string;
-  cover?: "empty" | "sage" | "terracotta";
-};
-
-const coverStyles = {
-  empty: "bg-primary/5",
-  sage: "bg-[#a7b8a9]",
-  terracotta: "bg-[#c87a58]",
-};
+import Link from "next/link";
+import { coverClass } from "@/components/cover-class";
 
 function ReadersIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      className="size-3"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-3" aria-hidden="true">
       <circle cx="9" cy="8" r="3" />
       <path d="M3 19c0-3 2.7-5 6-5s6 2 6 5" strokeLinecap="round" />
       <path d="M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .8 3 2.4 3 5" strokeLinecap="round" />
@@ -38,41 +21,36 @@ function StarIcon() {
 
 function ReviewsIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      className="size-3"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-3" aria-hidden="true">
       <path d="M20 12a8 8 0 0 1-8 8H7l-4 3 1.2-4.5A8 8 0 1 1 20 12z" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function TrendingBookCard({ readers, rating, reviews, cover = "empty" }: TrendingBookCardProps) {
+export function TrendingBookCard({
+  id,
+  readers,
+  rating,
+  reviews,
+  cover,
+}: {
+  id: string;
+  readers: string;
+  rating: string;
+  reviews: string;
+  cover: string;
+}) {
   return (
     <article className="min-w-0">
-      <div
-        role="img"
-        aria-label="Espaço para a capa do livro"
-        className={`aspect-[2/3] w-full rounded-xl ${coverStyles[cover]}`}
-      />
+      <Link href={`/livros/${id}`} className="block">
+      <div role="img" aria-label="Espaço para a capa do livro" className={`aspect-[2/3] w-full rounded-xl ${coverClass(cover)}`} />
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-primary/50">
-        <span className="inline-flex items-center gap-1">
-          <ReadersIcon />
-          {readers}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <StarIcon />
-          {rating}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <ReviewsIcon />
-          {reviews}
-        </span>
+        <span className="inline-flex items-center gap-1"><ReadersIcon />{readers}</span>
+        <span className="inline-flex items-center gap-1"><StarIcon />{rating}</span>
+        <span className="inline-flex items-center gap-1"><ReviewsIcon />{reviews}</span>
       </div>
+      <span className="mt-2 block text-[11px] font-medium text-secondary">Comentários</span>
+      </Link>
     </article>
   );
 }
