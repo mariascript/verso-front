@@ -1,26 +1,19 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { getListas, getLivrosEmAlta, getResenhas } from "@/api";
 import { BookShowcase } from "@/components/book-showcase";
 import { ReviewsAndLists } from "@/components/reviews-and-lists";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { TrendingBookCard, type TrendingBookCardProps } from "@/components/trending-book-card";
-
-const trending: TrendingBookCardProps[] = [
-  { readers: "1,2 mil", rating: "4,5", reviews: "86" },
-  { readers: "980", rating: "4,2", reviews: "54", cover: "sage" },
-  { readers: "2,4 mil", rating: "4,8", reviews: "131", cover: "terracotta" },
-  { readers: "760", rating: "4,1", reviews: "39" },
-  { readers: "1,8 mil", rating: "4,6", reviews: "102" },
-  { readers: "640", rating: "3,9", reviews: "27" },
-];
+import { TrendingBookCard } from "@/components/trending-book-card";
 
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="flex items-end justify-between gap-6">
       <div>
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{eyebrow}</p>
-        <h2 className="mt-3 text-4xl leading-tight font-bold text-primary lg:text-5xl">
-          {title}
-        </h2>
+        <h2 className="mt-3 text-4xl leading-tight font-bold text-primary lg:text-5xl">{title}</h2>
       </div>
       <a
         href="#"
@@ -33,6 +26,13 @@ function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
 }
 
 export default function Home() {
+  const livros = useQuery({ queryKey: ["livros"], queryFn: getLivrosEmAlta });
+  const resenhas = useQuery({ queryKey: ["resenhas"], queryFn: getResenhas });
+  const listas = useQuery({ queryKey: ["listas"], queryFn: getListas });
+
+  const carregando = livros.isPending || resenhas.isPending || listas.isPending;
+  const erro = livros.error || resenhas.error || listas.error;
+
   return (
     <>
       <SiteHeader />
@@ -48,8 +48,7 @@ export default function Home() {
                 Um lugar para as histórias que você lê.
               </h1>
               <p className="mt-5 text-lg text-primary/60">
-                Descubra livros, compartilhe leituras e encontre pessoas que leem
-                com você.
+                Descubra livros, compartilhe leituras e encontre pessoas que leem com você.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
@@ -76,9 +75,18 @@ export default function Home() {
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
             <SectionHeader eyebrow="Nesta semana" title="Em alta esta semana" />
+            {carregando ? <p className="mt-8 text-sm text-primary/60">Carregando...</p> : null}
+            {erro ? <p className="mt-8 text-sm text-primary/60">Aconteceu um erro: {erro.message}</p> : null}
             <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-5">
-              {trending.map((book, index) => (
-                <TrendingBookCard key={index} {...book} />
+              {(livros.data ?? []).map((book) => (
+                <TrendingBookCard
+                  key={book.id}
+                  id={book.id}
+                  readers={book.readers}
+                  rating={book.rating}
+                  reviews={book.reviews}
+                  cover={book.cover}
+                />
               ))}
             </div>
           </div>
@@ -87,7 +95,7 @@ export default function Home() {
         <section className="bg-surface">
           <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
             <SectionHeader eyebrow="Da comunidade" title="Resenhas e Listas" />
-            <ReviewsAndLists />
+            <ReviewsAndLists reviews={resenhas.data ?? []} lists={listas.data ?? []} />
           </div>
         </section>
       </main>
