@@ -16,7 +16,7 @@ export function Footer() {
           <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-10">
             <Link href="/" className="flex items-center">
               <Image
-                src="/logo.branca.png"
+                src="/images/logo.branca.png"
                 alt="Verso"
                 width={120}
                 height={40}

@@ -25,7 +25,7 @@ export function Navbar() {
         <div className="flex items-center gap-8 xl:gap-10">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/logo.vetor.png"
+              src="/images/logo.vetor.png"
               alt=""
               width={36}
               height={31}
