@@ -12,7 +12,9 @@ async function Conteudo({ params }: { params: Promise<{ bookId: string }> }) {
 export default function PaginaDoLivro({ params }: PageProps<"/livros/[bookId]">) {
   return (
     <>
-      <SiteHeader />
+      <Suspense fallback={<div className="fixed inset-x-0 top-0 z-50 h-18 bg-surface" aria-hidden="true" />}>
+        <SiteHeader />
+      </Suspense>
       <main className="pt-18">
         <section className="bg-background">
           <Suspense fallback={<p className="mx-auto max-w-3xl px-6 py-16 text-sm text-primary/60">Carregando...</p>}>
