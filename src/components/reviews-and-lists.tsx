@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useVersoStore } from "@/zustand";
+import { useVersoStore } from "@/store/verso-store";
 
 type Review = {
   id: string;
