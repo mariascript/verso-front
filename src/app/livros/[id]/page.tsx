@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { LivroComComentarios } from "@/components/livro-com-comentarios";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
@@ -35,7 +35,7 @@ export default function PaginaDoLivro({ params }: PageProps<"/livros/[id]">) {
   return (
     <>
       <Suspense fallback={<div className="fixed inset-x-0 top-0 z-50 h-18 bg-surface" aria-hidden="true" />}>
-        <SiteHeader />
+        <Navbar />
       </Suspense>
       <main className="pt-18">
         <section className="bg-background">
@@ -44,7 +44,7 @@ export default function PaginaDoLivro({ params }: PageProps<"/livros/[id]">) {
           </Suspense>
         </section>
       </main>
-      <SiteFooter />
+      <Footer />
     </>
   );
 }

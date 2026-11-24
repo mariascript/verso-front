@@ -7,8 +7,8 @@ import { getResenhas } from "@/features/livro/services/resenhaService";
 import { BookGridSkeleton } from "@/components/book-card-skeleton";
 import { BookShowcase } from "@/components/book-showcase";
 import { ReviewsAndLists } from "@/components/reviews-and-lists";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 import { TrendingBookCard } from "@/components/trending-book-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,7 +56,7 @@ export default function Home() {
 
   return (
     <>
-      <SiteHeader />
+      <Navbar />
 
       <main className="pt-18">
         <section className="bg-surface">
@@ -122,7 +122,7 @@ export default function Home() {
         </section>
       </main>
 
-      <SiteFooter />
+      <Footer />
     </>
   );
 }

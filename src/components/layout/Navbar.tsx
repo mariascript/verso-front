@@ -16,7 +16,7 @@ const navLinks = [
   { label: "Comunidade", href: "#" },
 ];
 
-export function SiteHeader() {
+export function Navbar() {
   const pathname = usePathname();
 
   return (

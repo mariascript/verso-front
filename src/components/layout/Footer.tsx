@@ -8,7 +8,7 @@ const footerLinks = [
   { label: "Entrar", href: "#" },
 ];
 
-export function SiteFooter() {
+export function Footer() {
   return (
     <footer className="bg-primary text-surface">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-10">

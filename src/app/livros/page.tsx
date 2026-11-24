@@ -5,8 +5,8 @@ import { useState } from "react";
 import { criarLivro, getLivros } from "@/features/livro/services/livroService";
 import { BookGridSkeleton } from "@/components/book-card-skeleton";
 import { LivroForm } from "@/components/livro-form";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 import { TrendingBookCard } from "@/components/trending-book-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,7 +25,7 @@ export default function Livros() {
 
   return (
     <>
-      <SiteHeader />
+      <Navbar />
       <main className="pt-18">
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10 lg:py-24">
@@ -89,7 +89,7 @@ export default function Livros() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <Footer />
     </>
   );
 }
