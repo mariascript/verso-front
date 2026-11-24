@@ -1,25 +1,6 @@
 import axios from "axios";
 import api, { temApi } from "@/lib/api";
-
-export type LivroCard = {
-  id: string;
-  title: string;
-  author: string;
-  readers: string;
-  rating: string;
-  reviews: string;
-  cover: string;
-  description?: string;
-  tags?: string[];
-};
-
-export type LivroInput = {
-  title: string;
-  author: string;
-  cover: string;
-  description: string;
-  tags: string[];
-};
+import type { LivroCard, LivroInput } from "@/features/livro/types/livro";
 
 const CHAVE_LIVROS = "verso-livros";
 

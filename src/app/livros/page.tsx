@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { criarLivro, getLivros } from "@/api";
+import { criarLivro, getLivros } from "@/features/livro/services/livroService";
 import { BookGridSkeleton } from "@/components/book-card-skeleton";
 import { LivroForm } from "@/components/livro-form";
 import { SiteFooter } from "@/components/site-footer";

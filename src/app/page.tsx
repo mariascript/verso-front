@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getListas, getLivrosEmAlta, getResenhas } from "@/api";
+import { getListas, getResenhas } from "@/api";
+import { getLivrosEmAlta } from "@/features/livro/services/livroService";
 import { BookGridSkeleton } from "@/components/book-card-skeleton";
 import { BookShowcase } from "@/components/book-showcase";
 import { ReviewsAndLists } from "@/components/reviews-and-lists";
