@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MessageCircle, Star, Users } from "lucide-react";
-import { coverClass } from "@/components/cover-class";
+import { coverClass } from "@/features/livro/utils/cover-class";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 

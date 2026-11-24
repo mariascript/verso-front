@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { atualizarLivro, excluirLivro, getLivro } from "@/features/livro/services/livroService";
-import { coverClass } from "@/components/cover-class";
+import { coverClass } from "@/features/livro/utils/cover-class";
 import { ComentariosDoLivro } from "@/features/comentario/components/comentarios-do-livro";
 import { LivroForm } from "@/features/livro/components/livro-form";
 import {

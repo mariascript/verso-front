@@ -1,4 +1,4 @@
-﻿import { coverClass } from "@/components/cover-class";
+﻿import { coverClass } from "@/features/livro/utils/cover-class";
 import { Badge } from "@/components/ui/badge";
 
 const covers = ["empty", "sage", "terracotta", "mist"] as const;

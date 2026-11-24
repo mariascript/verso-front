@@ -1,5 +1,5 @@
 import { Heart, Star } from "lucide-react";
-import { coverClass } from "@/components/cover-class";
+import { coverClass } from "@/features/livro/utils/cover-class";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

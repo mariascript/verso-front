@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Poppins } from "next/font/google";
-import Providers from "@/components/Providers";
+import Providers from "@/components/shared/Providers";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
