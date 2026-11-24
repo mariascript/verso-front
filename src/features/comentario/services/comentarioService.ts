@@ -1,12 +1,5 @@
 import api, { temApi } from "@/lib/api";
-
-export type Comentario = {
-  id: string;
-  bookId: string;
-  authorName: string;
-  body: string;
-  createdAt: string;
-};
+import type { Comentario } from "@/features/comentario/types/comentario";
 
 const CHAVE = "verso-comentarios";
 

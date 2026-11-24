@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addComentario, deleteComentario, editComentario, getComentarios } from "@/api";
+import { addComentario, deleteComentario, editComentario, getComentarios } from "@/features/comentario/services/comentarioService";
 import { useState } from "react";
 import {
   AlertDialog,

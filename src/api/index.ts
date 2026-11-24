@@ -1,1 +1,1 @@
-export * from "./comentarios";
+export {};
