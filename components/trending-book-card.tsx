@@ -29,12 +29,16 @@ function ReviewsIcon() {
 
 export function TrendingBookCard({
   id,
+  title,
+  author,
   readers,
   rating,
   reviews,
   cover,
 }: {
   id: string;
+  title: string;
+  author: string;
   readers: string;
   rating: string;
   reviews: string;
@@ -44,6 +48,8 @@ export function TrendingBookCard({
     <article className="min-w-0">
       <Link href={`/livros/${id}`} className="block">
       <div role="img" aria-label="Espaço para a capa do livro" className={`aspect-[2/3] w-full rounded-xl ${coverClass(cover)}`} />
+      <h2 className="mt-3 line-clamp-2 text-sm font-semibold text-primary">{title}</h2>
+      <p className="mt-1 truncate text-xs text-primary/55">{author}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-primary/50">
         <span className="inline-flex items-center gap-1"><ReadersIcon />{readers}</span>
         <span className="inline-flex items-center gap-1"><StarIcon />{rating}</span>

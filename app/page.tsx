@@ -82,6 +82,8 @@ export default function Home() {
                 <TrendingBookCard
                   key={book.id}
                   id={book.id}
+                  title={book.title}
+                  author={book.author}
                   readers={book.readers}
                   rating={book.rating}
                   reviews={book.reviews}

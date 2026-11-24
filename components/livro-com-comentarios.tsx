@@ -1,15 +1,38 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { getLivro } from "@/api";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { atualizarLivro, excluirLivro, getLivro } from "@/api";
 import { ComentariosDoLivro } from "@/components/comentarios-do-livro";
 import { coverClass } from "@/components/cover-class";
+import { LivroForm } from "@/components/livro-form";
 
 export function LivroComComentarios({ bookId }: { bookId: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [editando, setEditando] = useState(false);
   const livro = useQuery({
     queryKey: ["livro", bookId],
     queryFn: () => getLivro(bookId),
+  });
+  const atualizar = useMutation({
+    mutationFn: (input: Parameters<typeof atualizarLivro>[1]) => atualizarLivro(bookId, input),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["livro", bookId] }),
+        queryClient.invalidateQueries({ queryKey: ["livros"] }),
+      ]);
+      setEditando(false);
+    },
+  });
+  const excluir = useMutation({
+    mutationFn: () => excluirLivro(bookId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["livros"] });
+      router.push("/livros");
+    },
   });
 
   return (
@@ -26,20 +49,83 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
 
       {livro.data ? (
         <>
-          <div className="mt-8 flex gap-6">
-            <div
-              role="img"
-              aria-label="Capa do livro"
-              className={`aspect-[2/3] w-28 shrink-0 rounded-xl sm:w-36 ${coverClass(livro.data.cover)}`}
-            />
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{livro.data.author}</p>
-              <h1 className="mt-3 text-4xl font-bold text-primary">{livro.data.title}</h1>
-              <p className="mt-3 text-sm text-primary/60">
-                {livro.data.readers} leitores · nota {livro.data.rating} · {livro.data.reviews} resenhas
-              </p>
+          {editando ? (
+            <div className="mt-8">
+              <LivroForm
+                livro={livro.data}
+                onSubmit={(input) => atualizar.mutate(input)}
+                onCancel={() => {
+                  setEditando(false);
+                  atualizar.reset();
+                }}
+                isPending={atualizar.isPending}
+                error={atualizar.error?.message}
+              />
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="mt-8 flex gap-6">
+                <div
+                  role="img"
+                  aria-label={`Capa de ${livro.data.title}`}
+                  className={`aspect-[2/3] w-28 shrink-0 rounded-xl sm:w-36 ${coverClass(livro.data.cover)}`}
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{livro.data.author}</p>
+                  <h1 className="mt-3 text-4xl font-bold text-primary">{livro.data.title}</h1>
+                  <p className="mt-3 text-sm text-primary/60">
+                    {livro.data.readers} leitores · nota {livro.data.rating} · {livro.data.reviews} resenhas
+                  </p>
+                  {livro.data.tags?.length ? (
+                    <ul aria-label="Tags do livro" className="mt-4 flex flex-wrap gap-2">
+                      {livro.data.tags.map((tag) => (
+                        <li
+                          key={tag}
+                          className="rounded-full bg-secondary/10 px-3 py-1 text-xs font-medium text-secondary"
+                        >
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              </div>
+
+              {livro.data.description ? (
+                <p className="mt-8 whitespace-pre-line text-sm leading-7 text-primary/70">{livro.data.description}</p>
+              ) : null}
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    atualizar.reset();
+                    setEditando(true);
+                  }}
+                  className="rounded-full border border-secondary px-5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-surface"
+                >
+                  Editar livro
+                </button>
+                <button
+                  type="button"
+                  disabled={excluir.isPending}
+                  onClick={() => {
+                    if (window.confirm("Excluir este livro do catálogo?")) {
+                      excluir.mutate();
+                    }
+                  }}
+                  className="rounded-full border border-red-700/20 px-5 py-2.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60"
+                >
+                  {excluir.isPending ? "Excluindo..." : "Excluir livro"}
+                </button>
+              </div>
+              {excluir.error ? (
+                <p role="alert" className="mt-3 text-sm text-red-700">
+                  Não foi possível excluir o livro: {excluir.error.message}
+                </p>
+              ) : null}
+            </>
+          )}
           <ComentariosDoLivro bookId={bookId} />
         </>
       ) : null}
