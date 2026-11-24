@@ -1,5 +1,5 @@
 import axios from "axios";
-import api, { temApi } from "@/api/axios";
+import api, { temApi } from "@/lib/api";
 
 export type LivroCard = {
   id: string;

@@ -1,4 +1,4 @@
-import api, { temApi } from "@/api/axios";
+import api, { temApi } from "@/lib/api";
 
 const resenhas = [
   {
