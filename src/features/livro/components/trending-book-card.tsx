@@ -30,7 +30,7 @@ export function TrendingBookCard({
             aria-label="Espaço para a capa do livro"
             className={`aspect-[2/3] w-full rounded-xl ${coverClass(cover)}`}
           />
-          <h2 className="mt-3 line-clamp-2 text-sm font-semibold text-primary">{title}</h2>
+          <h2 className="mt-3 line-clamp-2 font-serif text-sm text-primary">{title}</h2>
           <p className="mt-1 truncate text-xs text-muted-foreground">{author}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1">
