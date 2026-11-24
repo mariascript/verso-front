@@ -3,10 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { criarLivro, getLivros } from "@/api";
+import { BookGridSkeleton } from "@/components/book-card-skeleton";
+import { LivroForm } from "@/components/livro-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TrendingBookCard } from "@/components/trending-book-card";
-import { LivroForm } from "@/components/livro-form";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Livros() {
   const queryClient = useQueryClient();
@@ -42,41 +45,45 @@ export default function Livros() {
                   error={criar.error?.message}
                 />
               ) : (
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     criar.reset();
                     setCriando(true);
                   }}
-                  className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-surface transition-colors hover:bg-secondary"
                 >
                   + Cadastrar livro
-                </button>
+                </Button>
               )}
             </div>
 
-            {livros.isPending ? <p className="mt-10 text-sm text-primary/60">Carregando...</p> : null}
             {livros.error ? (
-              <p className="mt-10 text-sm text-primary/60">Aconteceu um erro: {livros.error.message}</p>
+              <p className="mt-10 text-sm text-destructive">Aconteceu um erro: {livros.error.message}</p>
             ) : null}
 
             <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-5">
-              {(livros.data ?? []).map((book) => (
-                <TrendingBookCard
-                  key={book.id}
-                  id={book.id}
-                  title={book.title}
-                  author={book.author}
-                  readers={book.readers}
-                  rating={book.rating}
-                  reviews={book.reviews}
-                  cover={book.cover}
-                />
-              ))}
+              {livros.isPending ? (
+                <BookGridSkeleton />
+              ) : (
+                (livros.data ?? []).map((book) => (
+                  <TrendingBookCard
+                    key={book.id}
+                    id={book.id}
+                    title={book.title}
+                    author={book.author}
+                    readers={book.readers}
+                    rating={book.rating}
+                    reviews={book.reviews}
+                    cover={book.cover}
+                  />
+                ))
+              )}
               {!livros.isPending && !livros.error && (livros.data ?? []).length === 0 ? (
-                <p className="mt-10 rounded-2xl border border-primary/10 bg-surface p-6 text-sm text-primary/60">
-                  Ainda não há livros no catálogo. Cadastre o primeiro para começar.
-                </p>
+                <Card className="col-span-full">
+                  <CardContent className="text-sm text-muted-foreground">
+                    Ainda não há livros no catálogo. Cadastre o primeiro para começar.
+                  </CardContent>
+                </Card>
               ) : null}
             </div>
           </div>

@@ -3,6 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Início", href: "/" },
@@ -10,22 +15,6 @@ const navLinks = [
   { label: "Livros", href: "/livros" },
   { label: "Comunidade", href: "#" },
 ];
-
-function SearchIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      className="size-4 shrink-0"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -53,49 +42,45 @@ export function SiteHeader() {
               const active = href === "/" ? pathname === "/" : href !== "#" && pathname.startsWith(href);
 
               return (
-              <Link
-                key={label}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`relative whitespace-nowrap text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-secondary ${
-                  active
-                    ? "font-medium text-primary after:opacity-100"
-                    : "text-primary/55 hover:text-primary after:opacity-0"
-                }`}
-              >
-                {label}
-              </Link>
+                <Link
+                  key={label}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative whitespace-nowrap text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-secondary",
+                    active
+                      ? "font-medium text-primary after:opacity-100"
+                      : "text-primary/55 hover:text-primary after:opacity-0"
+                  )}
+                >
+                  {label}
+                </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <label className="hidden h-9 w-56 items-center gap-2 rounded-full bg-background px-3 text-primary/50 lg:flex">
-            <SearchIcon />
-            <input
+        <div className="flex items-center gap-2">
+          <label className="hidden h-9 w-56 items-center gap-2 rounded-full border border-primary/10 bg-background px-3 text-primary/50 transition-colors focus-within:border-secondary lg:flex">
+            <Search className="size-4 shrink-0" aria-hidden="true" />
+            <Input
               type="search"
               placeholder="Buscar livros"
-              className="min-w-0 flex-1 bg-transparent text-sm text-primary outline-none placeholder:text-primary/40"
+              className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
             />
-            <kbd className="shrink-0 rounded border border-primary/10 bg-surface px-1.5 py-0.5 text-[10px] leading-none text-primary/50">
+            <Badge
+              variant="outline"
+              className="h-5 shrink-0 border-primary/10 bg-surface px-1.5 text-[10px] leading-none text-primary/50"
+            >
               ⌘ K
-            </kbd>
+            </Badge>
           </label>
 
-          <a
-            href="#"
-            className="whitespace-nowrap text-sm font-medium text-primary/70 transition-colors hover:text-primary"
-          >
-            Entrar
-          </a>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#">Entrar</a>
+          </Button>
 
-          <button
-            type="button"
-            className="whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-secondary"
-          >
-            Criar conta
-          </button>
+          <Button size="sm">Criar conta</Button>
         </div>
       </div>
     </header>

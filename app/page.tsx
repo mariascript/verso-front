@@ -2,11 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { getListas, getLivrosEmAlta, getResenhas } from "@/api";
+import { BookGridSkeleton } from "@/components/book-card-skeleton";
 import { BookShowcase } from "@/components/book-showcase";
 import { ReviewsAndLists } from "@/components/reviews-and-lists";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TrendingBookCard } from "@/components/trending-book-card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
@@ -15,12 +18,28 @@ function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{eyebrow}</p>
         <h2 className="mt-3 text-4xl leading-tight font-bold text-primary lg:text-5xl">{title}</h2>
       </div>
-      <a
-        href="#"
-        className="shrink-0 whitespace-nowrap text-sm font-medium text-secondary transition-colors hover:text-primary"
-      >
-        Ver todos →
-      </a>
+      <Button asChild variant="link" size="sm" className="h-auto shrink-0 px-0">
+        <a href="#">Ver todos →</a>
+      </Button>
+    </div>
+  );
+}
+
+function ReviewsSkeleton() {
+  return (
+    <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-12" aria-hidden="true">
+      <div className="space-y-4">
+        <Skeleton className="h-3 w-24" />
+        {[0, 1].map((item) => (
+          <Skeleton key={item} className="h-28 rounded-2xl" />
+        ))}
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-3 w-24" />
+        {[0, 1].map((item) => (
+          <Skeleton key={item} className="h-20 rounded-2xl" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -51,18 +70,10 @@ export default function Home() {
                 Descubra livros, compartilhe leituras e encontre pessoas que leem com você.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-surface transition-colors hover:bg-secondary"
-                >
-                  Criar conta
-                </button>
-                <a
-                  href="#"
-                  className="rounded-full border border-secondary px-6 py-3 text-sm font-medium text-primary transition-colors hover:bg-background"
-                >
-                  Explorar livros
-                </a>
+                <Button size="lg">Criar conta</Button>
+                <Button asChild variant="outline" size="lg">
+                  <a href="#">Explorar livros</a>
+                </Button>
               </div>
             </div>
 
@@ -75,21 +86,24 @@ export default function Home() {
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
             <SectionHeader eyebrow="Nesta semana" title="Em alta esta semana" />
-            {carregando ? <p className="mt-8 text-sm text-primary/60">Carregando...</p> : null}
-            {erro ? <p className="mt-8 text-sm text-primary/60">Aconteceu um erro: {erro.message}</p> : null}
+            {erro ? <p className="mt-8 text-sm text-destructive">Aconteceu um erro: {erro.message}</p> : null}
             <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-5">
-              {(livros.data ?? []).map((book) => (
-                <TrendingBookCard
-                  key={book.id}
-                  id={book.id}
-                  title={book.title}
-                  author={book.author}
-                  readers={book.readers}
-                  rating={book.rating}
-                  reviews={book.reviews}
-                  cover={book.cover}
-                />
-              ))}
+              {carregando ? (
+                <BookGridSkeleton />
+              ) : (
+                (livros.data ?? []).map((book) => (
+                  <TrendingBookCard
+                    key={book.id}
+                    id={book.id}
+                    title={book.title}
+                    author={book.author}
+                    readers={book.readers}
+                    rating={book.rating}
+                    reviews={book.reviews}
+                    cover={book.cover}
+                  />
+                ))
+              )}
             </div>
           </div>
         </section>
@@ -97,7 +111,11 @@ export default function Home() {
         <section className="bg-surface">
           <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
             <SectionHeader eyebrow="Da comunidade" title="Resenhas e Listas" />
-            <ReviewsAndLists reviews={resenhas.data ?? []} lists={listas.data ?? []} />
+            {carregando ? (
+              <ReviewsSkeleton />
+            ) : (
+              <ReviewsAndLists reviews={resenhas.data ?? []} lists={listas.data ?? []} />
+            )}
           </div>
         </section>
       </main>

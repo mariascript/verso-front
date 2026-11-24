@@ -3,6 +3,33 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addComentario, deleteComentario, editComentario, getComentarios } from "@/api";
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+
+function iniciais(nome: string) {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0])
+    .join("")
+    .toUpperCase();
+}
 
 export function ComentariosDoLivro({ bookId }: { bookId: string }) {
   const queryClient = useQueryClient();
@@ -11,7 +38,6 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
   const [erro, setErro] = useState("");
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [textoEditado, setTextoEditado] = useState("");
-  const [excluindoId, setExcluindoId] = useState<string | null>(null);
 
   const comentarios = useQuery({
     queryKey: ["comentarios", bookId],
@@ -37,6 +63,7 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
     onSuccess: () => {
       setEditandoId(null);
       setTextoEditado("");
+      setErro("");
       atualizar();
     },
   });
@@ -69,112 +96,136 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
   return (
     <section className="mt-14">
       <h2 className="text-3xl font-bold text-primary">Comentários</h2>
-      <p className="mt-2 text-sm text-primary/60">Conte o que você achou desta leitura.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Conte o que você achou desta leitura.</p>
 
-      <form onSubmit={publicar} className="mt-6 space-y-3 rounded-2xl border border-primary/10 bg-surface p-5">
-        <input
-          value={authorName}
-          onChange={(event) => setAuthorName(event.target.value)}
-          placeholder="Seu nome"
-          className="w-full rounded-full bg-background px-4 py-3 text-sm text-primary outline-none placeholder:text-primary/40"
-        />
-        <textarea
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder="Escreva um comentário"
-          rows={4}
-          className="w-full rounded-2xl bg-background px-4 py-3 text-sm text-primary outline-none placeholder:text-primary/40"
-        />
-        {erro ? <p className="text-sm text-primary/70">{erro}</p> : null}
-        {adicionar.isError ? (
-          <p className="text-sm text-primary/70">Aconteceu um erro: {adicionar.error.message}</p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={adicionar.isPending}
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-surface transition-colors hover:bg-secondary disabled:opacity-60"
-        >
-          {adicionar.isPending ? "Publicando..." : "Publicar"}
-        </button>
-      </form>
+      <Card className="mt-6 [--card-spacing:1.25rem]">
+        <CardContent>
+          <form onSubmit={publicar} className="space-y-3">
+            <Input
+              value={authorName}
+              onChange={(event) => setAuthorName(event.target.value)}
+              placeholder="Seu nome"
+              className="h-11 rounded-full border-primary/10 bg-background px-4"
+            />
+            <Textarea
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder="Escreva um comentário"
+              rows={4}
+              className="min-h-24 rounded-2xl border-primary/10 bg-background px-4 py-3"
+            />
+            {erro ? <p className="text-sm text-destructive">{erro}</p> : null}
+            {adicionar.isError ? (
+              <p className="text-sm text-destructive">Aconteceu um erro: {adicionar.error.message}</p>
+            ) : null}
+            <Button type="submit" disabled={adicionar.isPending}>
+              {adicionar.isPending ? "Publicando..." : "Publicar"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
       <div className="mt-6 space-y-4">
-        {comentarios.isPending ? <p className="text-sm text-primary/60">Carregando...</p> : null}
+        {comentarios.isPending ? (
+          <div className="space-y-4" aria-hidden="true">
+            {[0, 1].map((item) => (
+              <Card key={item}>
+                <CardContent className="space-y-3">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-12 rounded-lg" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : null}
         {comentarios.error ? (
-          <p className="text-sm text-primary/60">Aconteceu um erro: {comentarios.error.message}</p>
+          <p className="text-sm text-destructive">Aconteceu um erro: {comentarios.error.message}</p>
         ) : null}
         {(comentarios.data ?? []).length === 0 && !comentarios.isPending ? (
-          <p className="text-sm text-primary/60">Nenhum comentário ainda. Seja a primeira pessoa.</p>
+          <p className="text-sm text-muted-foreground">Nenhum comentário ainda. Seja a primeira pessoa.</p>
         ) : null}
         {(comentarios.data ?? []).map((comentario) => (
-          <article key={comentario.id} className="rounded-2xl border border-primary/10 bg-surface p-5">
-            <div className="flex items-center gap-2.5">
-              <span className="size-7 shrink-0 rounded-full bg-secondary/60" aria-hidden="true" />
-              <span className="text-sm font-medium text-primary">{comentario.authorName}</span>
-              <time className="ml-auto text-xs text-primary/40" dateTime={comentario.createdAt}>
-                {new Date(comentario.createdAt).toLocaleDateString("pt-BR")}
-              </time>
-            </div>
+          <Card key={comentario.id}>
+            <CardContent>
+              <div className="flex items-center gap-2.5">
+                <Avatar className="size-7">
+                  <AvatarFallback className="bg-secondary/20 text-[10px] font-medium text-primary">
+                    {iniciais(comentario.authorName)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium text-primary">{comentario.authorName}</span>
+                <time className="ml-auto text-xs text-muted-foreground" dateTime={comentario.createdAt}>
+                  {new Date(comentario.createdAt).toLocaleDateString("pt-BR")}
+                </time>
+              </div>
 
-            {editandoId === comentario.id ? (
-              <form onSubmit={salvarEdicao} className="mt-3 space-y-3">
-                <textarea
-                  value={textoEditado}
-                  onChange={(event) => setTextoEditado(event.target.value)}
-                  rows={3}
-                  className="w-full rounded-2xl bg-background px-4 py-3 text-sm text-primary outline-none"
-                />
-                <div className="flex gap-3">
-                  <button
-                    type="submit"
-                    className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-surface"
-                  >
-                    Salvar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditandoId(null)}
-                    className="text-sm font-medium text-primary/60"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <>
-                <p className="mt-3 text-sm leading-6 text-primary/70">{comentario.body}</p>
-                <div className="mt-4 flex gap-4 text-xs font-medium text-secondary">
-                  {excluindoId === comentario.id ? (
-                    <>
-                      <button type="button" onClick={() => excluir.mutate(comentario.id)}>
-                        Confirmar exclusão
-                      </button>
-                      <button type="button" onClick={() => setExcluindoId(null)}>
-                        Cancelar
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditandoId(comentario.id);
-                          setTextoEditado(comentario.body);
-                          setExcluindoId(null);
-                          setErro("");
-                        }}
-                      >
-                        Editar
-                      </button>
-                      <button type="button" onClick={() => setExcluindoId(comentario.id)}>
-                        Excluir
-                      </button>
-                    </>
-                  )}
-                </div>
-              </>
-            )}
-          </article>
+              {editandoId === comentario.id ? (
+                <form onSubmit={salvarEdicao} className="mt-3 space-y-3">
+                  <Textarea
+                    value={textoEditado}
+                    onChange={(event) => setTextoEditado(event.target.value)}
+                    rows={3}
+                    className="min-h-24 rounded-2xl border-primary/10 bg-background px-4 py-3"
+                  />
+                  <div className="flex items-center gap-2">
+                    <Button type="submit" size="sm" disabled={editar.isPending}>
+                      Salvar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setEditandoId(null)}
+                    >
+                      Cancelar
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <p className="mt-3 text-sm leading-6 text-primary/70">{comentario.body}</p>
+                  <div className="mt-4 flex gap-2">
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="h-auto px-0 text-xs"
+                      onClick={() => {
+                        setEditandoId(comentario.id);
+                        setTextoEditado(comentario.body);
+                        setErro("");
+                      }}
+                    >
+                      Editar
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="link" size="sm" className="h-auto px-0 text-xs text-destructive/80">
+                          Excluir
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Excluir comentário?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Este comentário será removido definitivamente.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction
+                            variant="destructive"
+                            onClick={() => excluir.mutate(comentario.id)}
+                          >
+                            Excluir
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
         ))}
       </div>
     </section>

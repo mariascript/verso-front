@@ -1,4 +1,5 @@
 ﻿import { coverClass } from "@/components/cover-class";
+import { Badge } from "@/components/ui/badge";
 
 const covers = ["empty", "sage", "terracotta", "mist"] as const;
 
@@ -20,10 +21,13 @@ export function BookShowcase() {
       </div>
 
       <div className="mt-8 flex justify-center lg:justify-end">
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary/10 bg-surface px-4 py-2 text-xs font-medium text-secondary shadow-sm">
+        <Badge
+          variant="outline"
+          className="h-auto gap-2 rounded-full border-primary/10 bg-surface px-4 py-2 text-xs font-medium text-secondary shadow-sm"
+        >
           <span className="size-1.5 rounded-full bg-accent" />
           Avaliações, listas e resenhas da comunidade
-        </span>
+        </Badge>
       </div>
     </div>
   );

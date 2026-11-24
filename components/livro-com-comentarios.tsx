@@ -8,6 +8,20 @@ import { atualizarLivro, excluirLivro, getLivro } from "@/api";
 import { ComentariosDoLivro } from "@/components/comentarios-do-livro";
 import { coverClass } from "@/components/cover-class";
 import { LivroForm } from "@/components/livro-form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function LivroComComentarios({ bookId }: { bookId: string }) {
   const router = useRouter();
@@ -37,15 +51,24 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16 lg:px-10">
-      <Link href="/livros" className="text-sm font-medium text-secondary transition-colors hover:text-primary">
-        ← Livros
-      </Link>
+      <Button asChild variant="link" size="sm" className="h-auto px-0">
+        <Link href="/livros">← Livros</Link>
+      </Button>
 
-      {livro.isPending ? <p className="mt-10 text-sm text-primary/60">Carregando...</p> : null}
-      {livro.error ? (
-        <p className="mt-10 text-sm text-primary/60">Aconteceu um erro: {livro.error.message}</p>
+      {livro.isPending ? (
+        <div className="mt-10 flex gap-6" aria-hidden="true">
+          <Skeleton className="aspect-[2/3] w-28 shrink-0 rounded-xl sm:w-36" />
+          <div className="flex-1 space-y-4">
+            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-10 w-3/4" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </div>
       ) : null}
-      {livro.data === null ? <p className="mt-10 text-sm text-primary/60">Livro não encontrado.</p> : null}
+      {livro.error ? (
+        <p className="mt-10 text-sm text-destructive">Aconteceu um erro: {livro.error.message}</p>
+      ) : null}
+      {livro.data === null ? <p className="mt-10 text-sm text-muted-foreground">Livro não encontrado.</p> : null}
 
       {livro.data ? (
         <>
@@ -73,17 +96,16 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{livro.data.author}</p>
                   <h1 className="mt-3 text-4xl font-bold text-primary">{livro.data.title}</h1>
-                  <p className="mt-3 text-sm text-primary/60">
+                  <p className="mt-3 text-sm text-muted-foreground">
                     {livro.data.readers} leitores · nota {livro.data.rating} · {livro.data.reviews} resenhas
                   </p>
                   {livro.data.tags?.length ? (
                     <ul aria-label="Tags do livro" className="mt-4 flex flex-wrap gap-2">
                       {livro.data.tags.map((tag) => (
-                        <li
-                          key={tag}
-                          className="rounded-full bg-secondary/10 px-3 py-1 text-xs font-medium text-secondary"
-                        >
-                          {tag}
+                        <li key={tag}>
+                          <Badge variant="secondary" className="bg-secondary/15 text-secondary">
+                            {tag}
+                          </Badge>
                         </li>
                       ))}
                     </ul>
@@ -96,31 +118,39 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
               ) : null}
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
                   onClick={() => {
                     atualizar.reset();
                     setEditando(true);
                   }}
-                  className="rounded-full border border-secondary px-5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-surface"
                 >
                   Editar livro
-                </button>
-                <button
-                  type="button"
-                  disabled={excluir.isPending}
-                  onClick={() => {
-                    if (window.confirm("Excluir este livro do catálogo?")) {
-                      excluir.mutate();
-                    }
-                  }}
-                  className="rounded-full border border-red-700/20 px-5 py-2.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60"
-                >
-                  {excluir.isPending ? "Excluindo..." : "Excluir livro"}
-                </button>
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" disabled={excluir.isPending}>
+                      {excluir.isPending ? "Excluindo..." : "Excluir livro"}
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Excluir este livro?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        O livro será removido do catálogo e não poderá ser recuperado.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction variant="destructive" onClick={() => excluir.mutate()}>
+                        Excluir
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
               {excluir.error ? (
-                <p role="alert" className="mt-3 text-sm text-red-700">
+                <p role="alert" className="mt-3 text-sm text-destructive">
                   Não foi possível excluir o livro: {excluir.error.message}
                 </p>
               ) : null}
