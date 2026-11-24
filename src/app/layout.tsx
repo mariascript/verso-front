@@ -19,7 +19,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "verso",
+  title: "Verso | Sua coleção de histórias para assistir e revisitar",
   description: "Sua coleção de histórias para assistir e revisitar.",
 };
 
