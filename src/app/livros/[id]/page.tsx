@@ -4,10 +4,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
-async function Conteudo({ params }: { params: Promise<{ bookId: string }> }) {
-  const { bookId } = await params;
+async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
-  return <LivroComComentarios bookId={bookId} />;
+  return <LivroComComentarios bookId={id} />;
 }
 
 function CarregandoLivro() {
@@ -31,7 +31,7 @@ function CarregandoLivro() {
   );
 }
 
-export default function PaginaDoLivro({ params }: PageProps<"/livros/[bookId]">) {
+export default function PaginaDoLivro({ params }: PageProps<"/livros/[id]">) {
   return (
     <>
       <Suspense fallback={<div className="fixed inset-x-0 top-0 z-50 h-18 bg-surface" aria-hidden="true" />}>
