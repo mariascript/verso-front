@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { getLivrosEmAlta } from "@/features/livro/services/livroService";
 import { getListas } from "@/features/livro/services/listaService";
 import { getResenhas } from "@/features/livro/services/resenhaService";
-import { BookGridSkeleton } from "@/components/book-card-skeleton";
-import { BookShowcase } from "@/components/book-showcase";
-import { ReviewsAndLists } from "@/components/reviews-and-lists";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
-import { TrendingBookCard } from "@/components/trending-book-card";
+import { BookGridSkeleton } from "@/features/livro/components/book-card-skeleton";
+import { BookShowcase } from "@/features/livro/components/book-showcase";
+import { ReviewsAndLists } from "@/features/livro/components/reviews-and-lists";
+import { TrendingBookCard } from "@/features/livro/components/trending-book-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 

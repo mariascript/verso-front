@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LivroComComentarios } from "@/components/livro-com-comentarios";
+import { LivroComComentarios } from "@/features/livro/components/livro-com-comentarios";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { Skeleton } from "@/components/ui/skeleton";

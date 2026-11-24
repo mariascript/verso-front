@@ -3,11 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { criarLivro, getLivros } from "@/features/livro/services/livroService";
-import { BookGridSkeleton } from "@/components/book-card-skeleton";
-import { LivroForm } from "@/components/livro-form";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
-import { TrendingBookCard } from "@/components/trending-book-card";
+import { BookGridSkeleton } from "@/features/livro/components/book-card-skeleton";
+import { LivroForm } from "@/features/livro/components/livro-form";
+import { TrendingBookCard } from "@/features/livro/components/trending-book-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
