@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Search, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/features/usuario/store/authStore";
 
 const navLinks = [
   { label: "Início", href: "/" },
@@ -18,7 +19,13 @@ const navLinks = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { usuario, logout } = useAuthStore();
 
+  function handleLogout() {
+    logout();
+    router.push("/login");
+  }
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-18 border-b border-primary/10 bg-surface/80 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-8 px-6 lg:px-10">
@@ -37,9 +44,15 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav aria-label="Navegação principal" className="hidden items-center gap-6 md:flex">
+          <nav
+            aria-label="Navegação principal"
+            className="hidden items-center gap-6 md:flex"
+          >
             {navLinks.map(({ label, href }) => {
-              const active = href === "/" ? pathname === "/" : href !== "#" && pathname.startsWith(href);
+              const active =
+                href === "/"
+                  ? pathname === "/"
+                  : href !== "#" && pathname.startsWith(href);
 
               return (
                 <Link
@@ -50,7 +63,7 @@ export function Navbar() {
                     "relative whitespace-nowrap text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-secondary",
                     active
                       ? "font-medium text-primary after:opacity-100"
-                      : "text-primary/55 hover:text-primary after:opacity-0"
+                      : "text-primary/55 hover:text-primary after:opacity-0",
                   )}
                 >
                   {label}
@@ -76,11 +89,35 @@ export function Navbar() {
             </Badge>
           </label>
 
-          <Button asChild variant="ghost" size="sm">
-            <a href="#">Entrar</a>
-          </Button>
+          {usuario ? (
+            <div className="flex items-center gap-2">
+              <Button asChild variant="ghost" size="sm" className="gap-1.5">
+                <Link href="/perfil">
+                  <User className="size-4" />
+                  <span className="hidden sm:inline">{usuario.email}</span>
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                className="gap-1.5"
+              >
+                <LogOut className="size-4" />
+                <span>Sair</span>
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/login">Entrar</Link>
+              </Button>
 
-          <Button size="sm">Criar conta</Button>
+              <Button asChild size="sm">
+                <Link href="/cadastro">Criar conta</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>

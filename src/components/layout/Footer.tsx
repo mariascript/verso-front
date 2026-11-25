@@ -5,7 +5,7 @@ const footerLinks = [
   { label: "Explorar", href: "#" },
   { label: "Comunidade", href: "#" },
   { label: "Como funciona", href: "#" },
-  { label: "Entrar", href: "#" },
+  { label: "Entrar", href: "/login" },
 ];
 
 export function Footer() {
