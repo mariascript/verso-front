@@ -12,6 +12,7 @@ import { ReviewsAndLists } from "@/features/livro/components/reviews-and-lists";
 import { TrendingBookCard } from "@/features/livro/components/trending-book-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
@@ -72,7 +73,9 @@ export default function Home() {
                 Descubra livros, compartilhe leituras e encontre pessoas que leem com você.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button size="lg">Criar conta</Button>
+                <Button asChild size="lg">
+                  <Link href="/cadastro">Criar conta</Link>
+                </Button>
                 <Button asChild variant="outline" size="lg">
                   <a href="#">Explorar livros</a>
                 </Button>
