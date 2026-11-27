@@ -95,7 +95,7 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{livro.data.author}</p>
-                  <h1 className="mt-3 text-4xl font-bold text-primary">{livro.data.title}</h1>
+                  <h1 className="mt-3 font-serif text-4xl text-primary">{livro.data.title}</h1>
                   <p className="mt-3 text-sm text-muted-foreground">
                     {livro.data.readers} leitores · nota {livro.data.rating} · {livro.data.reviews} resenhas
                   </p>
