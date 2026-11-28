@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Camera, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +12,6 @@ import {
   AvatarImage,
   AvatarFallback,
 } from "@/components/ui/avatar";
-
 import type {
   Perfil,
   PerfilInput,
@@ -40,6 +40,11 @@ export function PerfilForm({
 
   const [bio, setBio] = useState(perfil?.bio || "");
   const [avatar, setAvatar] = useState(perfil?.avatar || "");
+  const [erroLocal, setErroLocal] = useState("");
+  const [imagemCarregada, setImagemCarregada] = useState("");
+  const [imagemInvalida, setImagemInvalida] = useState("");
+
+  const url = avatar.trim();
 
   const iniciais = nomeExibicao
     .trim()
@@ -49,48 +54,159 @@ export function PerfilForm({
     .join("")
     .toUpperCase();
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErroLocal("");
 
-    if (!nomeExibicao.trim() || salvando) return;
+    if (!nomeExibicao.trim()) {
+      setErroLocal("Informe seu nome de exibição.");
+      return;
+    }
+
+    if (bio.length > 500) {
+      setErroLocal("A biografia deve ter até 500 caracteres.");
+      return;
+    }
+
+    if (url) {
+      try {
+        const endereco = new URL(url);
+
+        if (!["http:", "https:"].includes(endereco.protocol)) {
+          throw new Error();
+        }
+      } catch {
+        setErroLocal("Informe uma URL de imagem válida.");
+        return;
+      }
+
+      if (url.length > 2048) {
+        setErroLocal("O endereço da imagem é muito longo.");
+        return;
+      }
+
+      if (imagemCarregada !== url) {
+        setErroLocal(
+          "Aguarde o carregamento da foto ou utilize outro endereço de imagem."
+        );
+        return;
+      }
+    }
 
     onSalvar({
       nomeExibicao: nomeExibicao.trim(),
       bio: bio.trim(),
-      avatar: avatar.trim(),
+      avatar: url,
     });
   }
 
+  function removerFoto() {
+    setAvatar("");
+    setImagemCarregada("");
+    setImagemInvalida("");
+    setErroLocal("");
+  }
+
   return (
-    <section className="rounded-3xl border border-primary/10 bg-surface p-6 sm:p-8">
-      <h2 className="text-2xl font-bold text-primary">
-        Editar perfil
-      </h2>
+    <section className="rounded-3xl border border-border bg-surface p-5 font-sans shadow-sm sm:p-8">
+      <header className="mb-6">
+        <h2 className="text-xl font-semibold text-primary">
+          Editar perfil
+        </h2>
 
-      <p className="mt-2 text-sm text-primary/60">
-        Personalize seu perfil e compartilhe um pouco
-        sobre você.
-      </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Personalize sua identidade no Verso.
+        </p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-        <div className="flex flex-col items-center gap-2">
-          <Avatar className="h-24 w-24">
-            <AvatarImage
-              src={avatar || undefined}
-              alt="Prévia da foto de perfil"
-            />
-
-            <AvatarFallback className="bg-secondary/20 text-2xl font-semibold text-primary">
-              {iniciais || "?"}
-            </AvatarFallback>
-          </Avatar>
-
-          <span className="text-xs text-primary/60">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6"
+      >
+        {/* Foto de perfil */}
+        <div className="space-y-3">
+          <Label htmlFor="avatar">
             Foto de perfil
-          </span>
+          </Label>
+
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Avatar className="size-24 shrink-0 border-4 border-muted bg-muted">
+              <AvatarImage
+                key={url}
+                src={url || undefined}
+                alt="Pré-visualização da foto de perfil"
+                className="object-cover"
+                onLoadingStatusChange={(status) => {
+                  if (status === "loaded") {
+                    setImagemCarregada(url);
+                    setImagemInvalida("");
+                  }
+
+                  if (status === "error") {
+                    setImagemInvalida(url);
+                    setImagemCarregada("");
+                  }
+                }}
+              />
+
+              <AvatarFallback className="bg-muted text-2xl font-semibold text-primary">
+                {iniciais || <Camera className="size-7" />}
+              </AvatarFallback>
+            </Avatar>
+
+            <div className="min-w-0 flex-1 space-y-2">
+              <Input
+                id="avatar"
+                type="url"
+                value={avatar}
+                maxLength={2048}
+                placeholder="https://exemplo.com/foto.jpg"
+                disabled={salvando}
+                onChange={(event) => {
+                  setAvatar(event.target.value);
+                  setImagemCarregada("");
+                  setImagemInvalida("");
+                  setErroLocal("");
+                }}
+              />
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Cole o endereço direto de uma imagem pública.
+                Links de páginas do Pinterest não funcionam.
+              </p>
+
+              {url && imagemInvalida === url && (
+                <p className="text-xs text-destructive">
+                  Não foi possível carregar a imagem.
+                  Verifique o endereço informado.
+                </p>
+              )}
+
+              {url && imagemCarregada === url && (
+                <p className="text-xs text-primary">
+                  Imagem carregada com sucesso.
+                </p>
+              )}
+
+              {avatar && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={salvando}
+                  onClick={removerFoto}
+                  className="px-0 text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="size-4" />
+                  Remover foto
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-1.5">
+        {/* Nome de exibição */}
+        <div className="space-y-2">
           <Label htmlFor="nomeExibicao">
             Nome de exibição
           </Label>
@@ -98,53 +214,51 @@ export function PerfilForm({
           <Input
             id="nomeExibicao"
             value={nomeExibicao}
-            onChange={(e) => setNomeExibicao(e.target.value)}
-            placeholder="Como deseja ser chamado?"
-            required
             disabled={salvando}
+            maxLength={255}
+            required
+            onChange={(event) =>
+              setNomeExibicao(event.target.value)
+            }
+            placeholder="Como deseja ser chamado?"
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="bio">Biografia</Label>
+        {/* Biografia */}
+        <div className="space-y-2">
+          <Label htmlFor="bio">
+            Biografia
+          </Label>
 
           <Textarea
             id="bio"
             value={bio}
-            onChange={(e) => setBio(e.target.value)}
+            maxLength={500}
+            disabled={salvando}
+            onChange={(event) =>
+              setBio(event.target.value)
+            }
             placeholder="Conte um pouco sobre você..."
-            rows={4}
-            disabled={salvando}
-            className="resize-none"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="avatar">
-            URL da foto de perfil
-          </Label>
-
-          <Input
-            id="avatar"
-            type="url"
-            value={avatar}
-            onChange={(e) => setAvatar(e.target.value)}
-            placeholder="https://..."
-            disabled={salvando}
+            className="min-h-28 resize-y"
           />
 
-          <p className="text-xs text-primary/50">
-            Adicione o endereço de uma imagem.
+          <p className="text-right text-xs text-muted-foreground">
+            {bio.length}/500 caracteres
           </p>
         </div>
 
-        {erro && (
-          <p role="alert" className="text-sm text-destructive">
-            {erro}
+        {/* Mensagens de erro */}
+        {(erroLocal || erro) && (
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/5 p-3 text-sm text-destructive"
+          >
+            {erroLocal || erro}
           </p>
         )}
 
-        <div className="flex flex-wrap justify-end gap-3 border-t border-primary/10 pt-5">
+        {/* Botões */}
+        <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
@@ -157,10 +271,12 @@ export function PerfilForm({
 
           <Button
             type="submit"
-            disabled={salvando || !nomeExibicao.trim()}
+            disabled={salvando}
             className="rounded-full"
           >
-            {salvando ? "Salvando..." : "Salvar alterações"}
+            {salvando
+              ? "Salvando..."
+              : "Salvar alterações"}
           </Button>
         </div>
       </form>
