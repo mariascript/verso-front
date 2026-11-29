@@ -35,13 +35,30 @@ function gravarLivrosLocais(livros: LivroCard[]) {
   window.localStorage.setItem(CHAVE_LIVROS, JSON.stringify(livros));
 }
 
+// O back devolve apenas os dados do catálogo; leitores/avaliações/resenhas são fixos na UI.
+type LivroApi = Omit<
+  LivroCard,
+  "readers" | "rating" | "reviews" | "tags"
+> &
+  Partial<Pick<LivroCard, "readers" | "rating" | "reviews" | "tags">>;
+
+function normalizarLivro(livro: LivroApi): LivroCard {
+  return {
+    ...livro,
+    readers: livro.readers ?? "0",
+    rating: livro.rating ?? "-",
+    reviews: livro.reviews ?? "0",
+    tags: livro.tags ?? [],
+  };
+}
+
 export async function getLivrosEmAlta(): Promise<LivroCard[]> {
   if (!temApi()) {
     return lerLivrosLocais();
   }
 
-  const response = await api.get<LivroCard[]>("/api/books", { params: { sort: "trending" } });
-  return response.data;
+  const response = await api.get<LivroApi[]>("/api/books");
+  return response.data.map(normalizarLivro);
 }
 
 export async function getLivros(): Promise<LivroCard[]> {
@@ -49,8 +66,8 @@ export async function getLivros(): Promise<LivroCard[]> {
     return lerLivrosLocais();
   }
 
-  const response = await api.get<LivroCard[]>("/api/books");
-  return response.data;
+  const response = await api.get<LivroApi[]>("/api/books");
+  return response.data.map(normalizarLivro);
 }
 
 export async function getLivro(id: string): Promise<LivroCard | null> {
@@ -59,8 +76,8 @@ export async function getLivro(id: string): Promise<LivroCard | null> {
   }
 
   try {
-    const response = await api.get<LivroCard>(`/api/books/${encodeURIComponent(id)}`);
-    return response.data;
+    const response = await api.get<LivroApi>(`/api/books/${encodeURIComponent(id)}`);
+    return normalizarLivro(response.data);
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
       return null;
@@ -83,8 +100,8 @@ export async function criarLivro(livro: LivroInput): Promise<LivroCard> {
     return novo;
   }
 
-  const response = await api.post<LivroCard>("/api/books", livro);
-  return response.data;
+  const response = await api.post<LivroApi>("/api/books", livro);
+  return normalizarLivro(response.data);
 }
 
 export async function atualizarLivro(id: string, livro: LivroInput): Promise<LivroCard> {
@@ -101,8 +118,32 @@ export async function atualizarLivro(id: string, livro: LivroInput): Promise<Liv
     return atualizado;
   }
 
-  const response = await api.put<LivroCard>(`/api/books/${encodeURIComponent(id)}`, livro);
-  return response.data;
+  const response = await api.put<LivroApi>(`/api/books/${encodeURIComponent(id)}`, livro);
+  return normalizarLivro(response.data);
+}
+
+export async function importarLivro(livro: LivroBusca): Promise<LivroCard> {
+  if (!temApi()) {
+    return criarLivro({
+      title: livro.titulo,
+      author: livro.autor,
+      cover: livro.capa ?? "empty",
+      description: livro.descricao ?? "",
+      tags: livro.categorias ?? [],
+    });
+  }
+
+  const response = await api.post<LivroApi>("/api/books/importar", {
+    idExterno: livro.idExterno,
+    titulo: livro.titulo,
+    autor: livro.autor,
+    descricao: livro.descricao ?? "",
+    capa: livro.capa ?? "",
+    categorias: livro.categorias ?? [],
+    isbn: livro.isbn ?? [],
+    anoPublicacao: livro.anoPublicacao ?? null,
+  });
+  return normalizarLivro(response.data);
 }
 
 export async function excluirLivro(id: string): Promise<void> {

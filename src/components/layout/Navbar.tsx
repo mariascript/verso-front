@@ -3,10 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { temApi } from "@/lib/api";
 import { useAuthStore } from "@/features/usuario/store/authStore";
+import { logoutUsuario, validarSessao } from "@/features/usuario/services/usuarioService";
 import { LivroBusca } from "@/features/livro/components/livro-busca";
 
 const navLinks = [
@@ -22,9 +25,27 @@ export function Navbar() {
   const { usuario, logout } = useAuthStore();
   const links = usuario ? navLinks : navLinks.filter(({ href }) => href !== "/livros");
 
+  // O store é persistido no navegador; confirme a sessão no servidor antes de confiar nele.
+  useEffect(() => {
+    if (!temApi() || !usuario) return;
+
+    validarSessao()
+      .then((valida) => {
+        if (!valida) {
+          logout();
+          router.push("/login");
+        }
+      })
+      .catch(() => undefined);
+  }, [usuario, logout, router]);
+
   function handleLogout() {
-    logout();
-    router.push("/login");
+    logoutUsuario()
+      .catch(() => undefined)
+      .finally(() => {
+        logout();
+        router.push("/login");
+      });
   }
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4 lg:px-6">

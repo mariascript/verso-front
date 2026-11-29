@@ -8,7 +8,11 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cadastrarUsuario } from "@/features/usuario/services/usuarioService";
+import {
+  cadastrarUsuario,
+  loginUsuario,
+} from "@/features/usuario/services/usuarioService";
+import { temApi } from "@/lib/api";
 import { useAuthStore } from "@/features/usuario/store/authStore";
 
 export default function CadastroPage() {
@@ -18,7 +22,13 @@ export default function CadastroPage() {
   const [senha, setSenha] = useState("");
 
   const cadastro = useMutation({
-    mutationFn: cadastrarUsuario,
+    mutationFn: async (dados: { email: string; senha: string }) => {
+      const criado = await cadastrarUsuario(dados);
+      // Com API, o cadastro não cria sessão: entra com as mesmas credenciais.
+      return temApi()
+        ? loginUsuario({ email: dados.email, senha: dados.senha })
+        : criado;
+    },
     onSuccess: (usuario) => {
       setUsuario(usuario);
       router.push("/livros");

@@ -1,6 +1,13 @@
 import api, { temApi } from "@/lib/api";
 
-const listas = [
+type ListaResposta = {
+  id: string;
+  title: string;
+  bookCount: number;
+  covers: string[];
+};
+
+const listas: ListaResposta[] = [
   {
     id: "list-rainy",
     title: "Livros para ler numa tarde chuvosa",
@@ -21,11 +28,11 @@ const listas = [
   },
 ];
 
-export async function getListas() {
+export async function getListas(): Promise<ListaResposta[]> {
   if (!temApi()) {
     return listas;
   }
 
-  const response = await api.get("/api/lists");
+  const response = await api.get<ListaResposta[]>("/api/lists");
   return response.data;
 }

@@ -1,5 +1,5 @@
 import { Heart, Star } from "lucide-react";
-import { coverClass } from "@/features/livro/utils/cover-class";
+import { coverClass, ehUrlCapa } from "@/features/livro/utils/cover-class";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -85,11 +85,22 @@ export function ReviewsAndLists({ reviews, lists }: { reviews: Review[]; lists: 
                 <CardContent className="flex items-center gap-4">
                   <div className="flex shrink-0 -space-x-3">
                     {list.covers.map((cover, index) => (
-                      <span
-                        key={`${list.id}-${index}`}
-                        aria-hidden="true"
-                        className={`size-10 rounded-md border-2 border-surface ${coverClass(cover)}`}
-                      />
+                      ehUrlCapa(cover) ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- capas vêm de URLs externas (Open Library).
+                        <img
+                          key={`${list.id}-${index}`}
+                          src={cover}
+                          alt=""
+                          aria-hidden="true"
+                          className="size-10 rounded-md border-2 border-surface object-cover"
+                        />
+                      ) : (
+                        <span
+                          key={`${list.id}-${index}`}
+                          aria-hidden="true"
+                          className={`size-10 rounded-md border-2 border-surface ${coverClass(cover)}`}
+                        />
+                      )
                     ))}
                   </div>
                   <div className="min-w-0">

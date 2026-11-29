@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { atualizarLivro, criarLivro, excluirLivro, getLivro, getLivros } from "@/features/livro/services/livroService";
-import { coverClass } from "@/features/livro/utils/cover-class";
+import { coverClass, ehUrlCapa } from "@/features/livro/utils/cover-class";
 import { ComentariosDoLivro } from "@/features/comentario/components/comentarios-do-livro";
 import { LivroForm } from "@/features/livro/components/livro-form";
 import {
@@ -117,11 +117,20 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
           ) : (
             <>
               <div className="mt-8 flex gap-6">
-                <div
-                  role="img"
-                  aria-label={`Capa de ${livro.data.title}`}
-                  className={`aspect-[2/3] w-28 shrink-0 rounded-xl sm:w-36 ${coverClass(livro.data.cover)}`}
-                />
+                {ehUrlCapa(livro.data.cover) ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- capas vêm de URLs externas (Open Library).
+                  <img
+                    src={livro.data.cover}
+                    alt={`Capa de ${livro.data.title}`}
+                    className="aspect-[2/3] w-28 shrink-0 rounded-xl object-cover sm:w-36"
+                  />
+                ) : (
+                  <div
+                    role="img"
+                    aria-label={`Capa de ${livro.data.title}`}
+                    className={`aspect-[2/3] w-28 shrink-0 rounded-xl sm:w-36 ${coverClass(livro.data.cover)}`}
+                  />
+                )}
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{livro.data.author}</p>
                   <h1 className="mt-3 font-serif text-4xl text-primary">{livro.data.title}</h1>

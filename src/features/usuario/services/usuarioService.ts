@@ -7,6 +7,10 @@ interface UsuarioLocal extends UsuarioLogado {
 }
 
 const CHAVE_USUARIOS = "verso-usuarios";
+const TOKEN_RECUPERACAO_LOCAL = "token-recuperacao-local";
+
+// Necessário apenas no modo local (sem API): guarda o e-mail da etapa 1 para a redefinição.
+let emailRecuperacaoPendente: string | null = null;
 
 function lerUsuariosLocais(): UsuarioLocal[] {
   if (typeof window === "undefined") return [];
@@ -83,27 +87,106 @@ export async function loginUsuario(dados: {
   }
 }
 
-export async function recuperarSenha(dados: {
-  email: string;
-  novaSenha: string;
-}): Promise<void> {
+/** Confere se a sessão do servidor ainda está válida (perfis/me responde 404 para usuário sem perfil). */
+export async function validarSessao(): Promise<boolean> {
   if (!temApi()) {
-    const usuarios = lerUsuariosLocais();
-    const index = usuarios.findIndex((u) => u.email === dados.email);
-    if (index === -1) {
-      throw new Error("E-mail não encontrado.");
+    return true;
+  }
+
+  try {
+    await api.get("/perfis/me");
+    return true;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 401) {
+        return false;
+      }
+      if (error.response?.status === 404) {
+        return true;
+      }
     }
-    usuarios[index].senha = dados.novaSenha;
-    gravarUsuariosLocais(usuarios);
+    throw error;
+  }
+}
+
+export async function logoutUsuario(): Promise<void> {
+  if (!temApi()) {
     return;
   }
 
   try {
-    await api.post("/usuarios/recuperar-senha", dados);
+    await api.post("/usuarios/logout");
+  } catch {
+    // Mesmo com erro de rede, o logout local do store deve prosseguir.
+  }
+}
+
+export async function solicitarTokenRecuperacao(email: string): Promise<string> {
+  if (!temApi()) {
+    const encontrado = lerUsuariosLocais().find((u) => u.email === email);
+    if (!encontrado) {
+      throw new Error("E-mail não encontrado.");
+    }
+    emailRecuperacaoPendente = email;
+    return TOKEN_RECUPERACAO_LOCAL;
+  }
+
+  try {
+    const response = await api.post<{ token: string }>("/usuarios/recuperar-senha", {
+      email,
+    });
+    return response.data.token;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
       throw new Error("E-mail não encontrado.");
     }
+    throw new Error("Não foi possível solicitar a recuperação de senha.");
+  }
+}
+
+export async function redefinirSenha(
+  token: string,
+  novaSenha: string
+): Promise<void> {
+  if (!temApi()) {
+    if (
+      token !== TOKEN_RECUPERACAO_LOCAL ||
+      !emailRecuperacaoPendente
+    ) {
+      throw new Error("Token inválido ou expirado.");
+    }
+
+    const usuarios = lerUsuariosLocais();
+    const index = usuarios.findIndex(
+      (u) => u.email === emailRecuperacaoPendente
+    );
+    if (index === -1) {
+      emailRecuperacaoPendente = null;
+      throw new Error("Token inválido ou expirado.");
+    }
+
+    // Fallback local: a senha fica em texto puro no localStorage apenas sem API.
+    usuarios[index].senha = novaSenha;
+    gravarUsuariosLocais(usuarios);
+    emailRecuperacaoPendente = null;
+    return;
+  }
+
+  try {
+    await api.post("/usuarios/redefinir-senha", { token, novaSenha });
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 400) {
+      throw new Error("Token inválido ou expirado.");
+    }
     throw new Error("Não foi possível redefinir a senha.");
   }
+}
+
+/** Fluxo antigo em uma etapa; mantido para compatibilidade. */
+export async function recuperarSenha(dados: {
+  email: string;
+  novaSenha: string;
+}): Promise<void> {
+  const token = await solicitarTokenRecuperacao(dados.email);
+  await redefinirSenha(token, dados.novaSenha);
 }

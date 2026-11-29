@@ -49,9 +49,14 @@ export function LivroBusca() {
 
   function abrir(livro: LivroBusca) {
     const params = new URLSearchParams();
+    params.set("idExterno", livro.idExterno);
     params.set("titulo", livro.titulo);
     if (livro.autor) params.set("autor", livro.autor);
+    if (livro.descricao) params.set("descricao", livro.descricao);
     if (livro.capa) params.set("capa", livro.capa);
+    if (livro.categorias.length > 0) {
+      params.set("categorias", livro.categorias.join(","));
+    }
     if (livro.anoPublicacao != null) params.set("ano", String(livro.anoPublicacao));
     const isbn = livro.isbn?.find((valor) => valor.trim().length > 0);
     if (isbn) params.set("isbn", isbn);

@@ -17,9 +17,10 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuthStore } from "@/features/usuario/store/authStore";
+import { temApi } from "@/lib/api";
 
 function iniciais(nome: string) {
   return nome
@@ -33,7 +34,7 @@ function iniciais(nome: string) {
 
 export function ComentariosDoLivro({ bookId }: { bookId: string }) {
   const queryClient = useQueryClient();
-  const [authorName, setAuthorName] = useState("");
+  const usuario = useAuthStore((state) => state.usuario);
   const [body, setBody] = useState("");
   const [erro, setErro] = useState("");
   const [editandoId, setEditandoId] = useState<string | null>(null);
@@ -49,9 +50,9 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
   }
 
   const adicionar = useMutation({
-    mutationFn: () => addComentario(bookId, { authorName, body }),
+    // O nome exibido é definido pelo perfil no backend; o front só envia o texto.
+    mutationFn: () => addComentario(bookId, { authorName: usuario?.email ?? "Leitor", body }),
     onSuccess: () => {
-      setAuthorName("");
       setBody("");
       setErro("");
       atualizar();
@@ -75,8 +76,8 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
 
   function publicar(event: React.FormEvent) {
     event.preventDefault();
-    if (!authorName.trim() || !body.trim()) {
-      setErro("Preencha seu nome e o comentário.");
+    if (!body.trim()) {
+      setErro("Escreva o comentário.");
       return;
     }
 
@@ -101,12 +102,9 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
       <Card className="mt-6 [--card-spacing:1.25rem]">
         <CardContent>
           <form onSubmit={publicar} className="space-y-3">
-            <Input
-              value={authorName}
-              onChange={(event) => setAuthorName(event.target.value)}
-              placeholder="Seu nome"
-              className="h-11 rounded-full border-primary/10 bg-background px-4"
-            />
+            <p className="text-xs text-muted-foreground">
+              Publicando como {usuario?.email ?? "Leitor"} — seu nome de perfil é usado na publicação.
+            </p>
             <Textarea
               value={body}
               onChange={(event) => setBody(event.target.value)}
@@ -184,6 +182,7 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
               ) : (
                 <>
                   <p className="mt-3 text-sm leading-6 text-primary/70">{comentario.body}</p>
+                  {!temApi() || comentario.minhaPropria ? (
                   <div className="mt-4 flex gap-2">
                     <Button
                       variant="link"
@@ -222,6 +221,7 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>
+                  ) : null}
                 </>
               )}
             </CardContent>

@@ -4,4 +4,5 @@ export type Comentario = {
   authorName: string;
   body: string;
   createdAt: string;
+  minhaPropria?: boolean;
 };

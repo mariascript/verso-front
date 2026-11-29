@@ -10,10 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { LivroForm } from "@/features/livro/components/livro-form";
-import { criarLivro, getLivros } from "@/features/livro/services/livroService";
+import { importarLivro } from "@/features/livro/services/livroService";
 import { resenhasFicticias } from "@/features/livro/services/resenhaService";
-import type { LivroCard } from "@/features/livro/types/livro";
 import { useAuthStore } from "@/features/usuario/store/authStore";
 import { coverClass } from "@/features/livro/utils/cover-class";
 
@@ -33,11 +31,13 @@ export function LivroExterno() {
   const params = useSearchParams();
   const usuario = useAuthStore((state) => state.usuario);
   const [authPronta, setAuthPronta] = useState(useAuthStore.persist.hasHydrated());
-  const [registrando, setRegistrando] = useState(false);
   const [mensagem, setMensagem] = useState("");
+  const idExterno = params.get("idExterno");
   const titulo = params.get("titulo");
   const autor = params.get("autor");
+  const descricao = params.get("descricao");
   const capa = params.get("capa");
+  const categoriasParam = params.get("categorias");
   const ano = params.get("ano");
   const isbn = params.get("isbn");
 
@@ -47,32 +47,28 @@ export function LivroExterno() {
     return unsub;
   }, []);
 
-  const livroCadastro: LivroCard = {
-    id: "",
-    title: titulo ?? "",
-    author: autor ?? "",
-    readers: "0",
-    rating: "-",
-    reviews: "0",
-    cover: capa || "empty",
-    description: "",
-    tags: [],
-  };
-
   const registrar = useMutation({
-    mutationFn: async (input: Parameters<typeof criarLivro>[0]) => {
-      const livros = await queryClient.fetchQuery({ queryKey: ["livros", "todos"], queryFn: getLivros });
-      const existe = livros.some(
-        (item) =>
-          item.title.trim().toLocaleLowerCase("pt-BR") === input.title.trim().toLocaleLowerCase("pt-BR") &&
-          item.author.trim().toLocaleLowerCase("pt-BR") === input.author.trim().toLocaleLowerCase("pt-BR"),
-      );
-      if (existe) return null;
-      return criarLivro(input);
+    mutationFn: () => {
+      if (!idExterno) {
+        throw new Error("Não foi possível importar este livro.");
+      }
+
+      const anoPublicacao = ano ? Number(ano) : NaN;
+      return importarLivro({
+        idExterno,
+        titulo: titulo ?? "",
+        autor: autor ?? "",
+        descricao: descricao ?? null,
+        capa: capa ?? null,
+        categorias: categoriasParam
+          ? categoriasParam.split(",").map((categoria) => categoria.trim()).filter(Boolean)
+          : [],
+        isbn: isbn ? [isbn] : [],
+        anoPublicacao: Number.isNaN(anoPublicacao) ? null : anoPublicacao,
+      });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["livros"] });
-      setRegistrando(false);
       setMensagem("Leitura registrada com sucesso.");
     },
   });
@@ -125,7 +121,7 @@ export function LivroExterno() {
             <Button
               type="button"
               variant="outline"
-              disabled={!authPronta}
+              disabled={!authPronta || registrar.isPending}
               onClick={() => {
                 const usuarioAtual = useAuthStore.getState().usuario;
                 if (!usuarioAtual) {
@@ -134,10 +130,10 @@ export function LivroExterno() {
                 }
                 setMensagem("");
                 registrar.reset();
-                setRegistrando((atual) => !atual);
+                registrar.mutate();
               }}
             >
-              Registrar leitura
+              {registrar.isPending ? "Registrando..." : "Registrar leitura"}
             </Button>
             <Button
               type="button"
@@ -154,20 +150,10 @@ export function LivroExterno() {
             </Button>
           </div>
           {mensagem ? <p role="status" className="mt-3 text-sm text-primary">{mensagem}</p> : null}
-          {registrando ? (
-            <div className="mt-6">
-              <LivroForm
-                livro={livroCadastro}
-                mode="registrar"
-                onSubmit={(input) => registrar.mutate(input)}
-                onCancel={() => {
-                  setRegistrando(false);
-                  registrar.reset();
-                }}
-                isPending={registrar.isPending}
-                error={registrar.error?.message}
-              />
-            </div>
+          {registrar.error ? (
+            <p role="alert" className="mt-3 text-xs text-destructive">
+              {registrar.error.message}
+            </p>
           ) : null}
         </div>
 

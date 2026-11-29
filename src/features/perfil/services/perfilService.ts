@@ -44,7 +44,7 @@ export async function getMeuPerfil(
   } catch (error) {
     if (
       axios.isAxiosError(error) &&
-      error.response?.status === 404
+      (error.response?.status === 401 || error.response?.status === 404)
     ) {
       return null;
     }
