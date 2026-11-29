@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Heart, Star } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { LivroForm } from "@/features/livro/components/livro-form";
+import { criarLivro, getLivros } from "@/features/livro/services/livroService";
 import { resenhasFicticias } from "@/features/livro/services/resenhaService";
+import type { LivroCard } from "@/features/livro/types/livro";
 import { useAuthStore } from "@/features/usuario/store/authStore";
 import { coverClass } from "@/features/livro/utils/cover-class";
 
@@ -24,13 +29,53 @@ function iniciais(nome: string) {
 
 export function LivroExterno() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const params = useSearchParams();
   const usuario = useAuthStore((state) => state.usuario);
+  const [authPronta, setAuthPronta] = useState(useAuthStore.persist.hasHydrated());
+  const [registrando, setRegistrando] = useState(false);
+  const [mensagem, setMensagem] = useState("");
   const titulo = params.get("titulo");
   const autor = params.get("autor");
   const capa = params.get("capa");
   const ano = params.get("ano");
   const isbn = params.get("isbn");
+
+  useEffect(() => {
+    const unsub = useAuthStore.persist.onFinishHydration(() => setAuthPronta(true));
+    if (useAuthStore.persist.hasHydrated()) setAuthPronta(true);
+    return unsub;
+  }, []);
+
+  const livroCadastro: LivroCard = {
+    id: "",
+    title: titulo ?? "",
+    author: autor ?? "",
+    readers: "0",
+    rating: "-",
+    reviews: "0",
+    cover: capa || "empty",
+    description: "",
+    tags: [],
+  };
+
+  const registrar = useMutation({
+    mutationFn: async (input: Parameters<typeof criarLivro>[0]) => {
+      const livros = await queryClient.fetchQuery({ queryKey: ["livros", "todos"], queryFn: getLivros });
+      const existe = livros.some(
+        (item) =>
+          item.title.trim().toLocaleLowerCase("pt-BR") === input.title.trim().toLocaleLowerCase("pt-BR") &&
+          item.author.trim().toLocaleLowerCase("pt-BR") === input.author.trim().toLocaleLowerCase("pt-BR"),
+      );
+      if (existe) return null;
+      return criarLivro(input);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["livros"] });
+      setRegistrando(false);
+      setMensagem("Leitura registrada com sucesso.");
+    },
+  });
 
   if (!titulo) {
     return (
@@ -77,13 +122,53 @@ export function LivroExterno() {
           ) : null}
           <h1 className={`font-serif text-4xl text-primary ${autor ? "mt-3" : ""}`}>{titulo}</h1>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild variant="outline">
-              <Link href="/login">Registrar leitura</Link>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!authPronta}
+              onClick={() => {
+                const usuarioAtual = useAuthStore.getState().usuario;
+                if (!usuarioAtual) {
+                  router.push("/login");
+                  return;
+                }
+                setMensagem("");
+                registrar.reset();
+                setRegistrando((atual) => !atual);
+              }}
+            >
+              Registrar leitura
             </Button>
-            <Button asChild>
-              <Link href="/login">Quero ler</Link>
+            <Button
+              type="button"
+              disabled={!authPronta}
+              onClick={() => {
+                const usuarioAtual = useAuthStore.getState().usuario;
+                if (!usuarioAtual) {
+                  router.push("/login");
+                  return;
+                }
+              }}
+            >
+              Quero ler
             </Button>
           </div>
+          {mensagem ? <p role="status" className="mt-3 text-sm text-primary">{mensagem}</p> : null}
+          {registrando ? (
+            <div className="mt-6">
+              <LivroForm
+                livro={livroCadastro}
+                mode="registrar"
+                onSubmit={(input) => registrar.mutate(input)}
+                onCancel={() => {
+                  setRegistrando(false);
+                  registrar.reset();
+                }}
+                isPending={registrar.isPending}
+                error={registrar.error?.message}
+              />
+            </div>
+          ) : null}
         </div>
 
         {ano || isbn ? (

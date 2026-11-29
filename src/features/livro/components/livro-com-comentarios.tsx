@@ -3,8 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { atualizarLivro, excluirLivro, getLivro } from "@/features/livro/services/livroService";
+import { useEffect, useState } from "react";
+import { atualizarLivro, criarLivro, excluirLivro, getLivro, getLivros } from "@/features/livro/services/livroService";
 import { coverClass } from "@/features/livro/utils/cover-class";
 import { ComentariosDoLivro } from "@/features/comentario/components/comentarios-do-livro";
 import { LivroForm } from "@/features/livro/components/livro-form";
@@ -22,15 +22,26 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthStore } from "@/features/usuario/store/authStore";
 
 export function LivroComComentarios({ bookId }: { bookId: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const usuario = useAuthStore((state) => state.usuario);
+  const [authPronta, setAuthPronta] = useState(useAuthStore.persist.hasHydrated());
   const [editando, setEditando] = useState(false);
+  const [registrando, setRegistrando] = useState(false);
+  const [mensagem, setMensagem] = useState("");
   const livro = useQuery({
     queryKey: ["livro", bookId],
     queryFn: () => getLivro(bookId),
   });
+
+  useEffect(() => {
+    const unsub = useAuthStore.persist.onFinishHydration(() => setAuthPronta(true));
+    if (useAuthStore.persist.hasHydrated()) setAuthPronta(true);
+    return unsub;
+  }, []);
   const atualizar = useMutation({
     mutationFn: (input: Parameters<typeof atualizarLivro>[1]) => atualizarLivro(bookId, input),
     onSuccess: async () => {
@@ -46,6 +57,24 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["livros"] });
       router.push("/livros");
+    },
+  });
+  const registrar = useMutation({
+    mutationFn: async (input: Parameters<typeof criarLivro>[0]) => {
+      const livros = await queryClient.fetchQuery({ queryKey: ["livros", "todos"], queryFn: getLivros });
+      const existe = livros.some(
+        (item) =>
+          item.id === bookId ||
+          (item.title.trim().toLocaleLowerCase("pt-BR") === input.title.trim().toLocaleLowerCase("pt-BR") &&
+            item.author.trim().toLocaleLowerCase("pt-BR") === input.author.trim().toLocaleLowerCase("pt-BR")),
+      );
+      if (existe) return null;
+      return criarLivro(input);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["livros"] });
+      setRegistrando(false);
+      setMensagem("Leitura registrada com sucesso.");
     },
   });
 
@@ -119,6 +148,36 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!authPronta}
+                  onClick={() => {
+                    const usuarioAtual = useAuthStore.getState().usuario;
+                    if (!usuarioAtual) {
+                      router.push("/login");
+                      return;
+                    }
+                    setMensagem("");
+                    registrar.reset();
+                    setRegistrando((atual) => !atual);
+                  }}
+                >
+                  Registrar leitura
+                </Button>
+                <Button
+                  type="button"
+                  disabled={!authPronta}
+                  onClick={() => {
+                    const usuarioAtual = useAuthStore.getState().usuario;
+                    if (!usuarioAtual) {
+                      router.push("/login");
+                      return;
+                    }
+                  }}
+                >
+                  Quero ler
+                </Button>
+                <Button
                   variant="outline"
                   onClick={() => {
                     atualizar.reset();
@@ -149,6 +208,22 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
+              {mensagem ? <p role="status" className="mt-3 text-sm text-primary">{mensagem}</p> : null}
+              {registrando ? (
+                <div className="mt-6">
+                  <LivroForm
+                    livro={livro.data}
+                    mode="registrar"
+                    onSubmit={(input) => registrar.mutate(input)}
+                    onCancel={() => {
+                      setRegistrando(false);
+                      registrar.reset();
+                    }}
+                    isPending={registrar.isPending}
+                    error={registrar.error?.message}
+                  />
+                </div>
+              ) : null}
               {excluir.error ? (
                 <p role="alert" className="mt-3 text-sm text-destructive">
                   Não foi possível excluir o livro: {excluir.error.message}
