@@ -11,7 +11,7 @@ import { LivroBusca } from "@/features/livro/components/livro-busca";
 
 const navLinks = [
   { label: "Início", href: "/" },
-  { label: "Explorar", href: "#" },
+  { label: "Explorar", href: "/explorar" },
   { label: "Livros", href: "/livros" },
   { label: "Comunidade", href: "#" },
 ];
