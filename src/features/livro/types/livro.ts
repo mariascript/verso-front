@@ -17,3 +17,13 @@ export type LivroInput = {
   description: string;
   tags: string[];
 };
+
+// Resultado da busca externa por título.
+export type LivroBusca = {
+  idExterno: string;
+  titulo: string;
+  autor: string;
+  descricao: string | null;
+  capa: string | null;
+  categorias: string[];
+};
