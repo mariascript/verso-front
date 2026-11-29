@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -30,8 +31,33 @@ function Capa({ livro }: { livro: LivroBusca }) {
 }
 
 export function LivroBusca() {
+  const router = useRouter();
   const [texto, setTexto] = useState("");
-  const { livros, isCarregando, erro } = useBuscaLivros(texto);
+  const { livros, isCarregando, erro, tempoEsgotado } = useBuscaLivros(texto);
+
+  function irParaExplorar() {
+    const textoLimpo = texto.trim();
+    if (textoLimpo.length < 2) {
+      return;
+    }
+
+    const params = new URLSearchParams();
+    params.set("q", textoLimpo);
+    setTexto("");
+    router.push(`/explorar?${params.toString()}`);
+  }
+
+  function abrir(livro: LivroBusca) {
+    const params = new URLSearchParams();
+    params.set("titulo", livro.titulo);
+    if (livro.autor) params.set("autor", livro.autor);
+    if (livro.capa) params.set("capa", livro.capa);
+    if (livro.anoPublicacao != null) params.set("ano", String(livro.anoPublicacao));
+    const isbn = livro.isbn?.find((valor) => valor.trim().length > 0);
+    if (isbn) params.set("isbn", isbn);
+    setTexto("");
+    router.push(`/livros/externo?${params.toString()}`);
+  }
 
   return (
     <div className="relative hidden w-56 lg:block">
@@ -42,6 +68,12 @@ export function LivroBusca() {
           placeholder="Buscar livros"
           value={texto}
           onChange={(evento) => setTexto(evento.target.value)}
+          onKeyDown={(evento) => {
+            if (evento.key === "Enter") {
+              evento.preventDefault();
+              irParaExplorar();
+            }
+          }}
           className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
         />
         <Badge
@@ -56,7 +88,9 @@ export function LivroBusca() {
         <Card className="absolute left-0 top-full z-10 mt-2 w-80 gap-0 bg-surface p-2 shadow-lg [--card-spacing:0]">
           {erro ? (
             <p role="alert" className="px-1 py-2 text-sm text-destructive">
-              Não foi possível buscar livros. Tente novamente.
+              {tempoEsgotado
+                ? "A busca demorou demais. Tente novamente."
+                : "Não foi possível buscar livros. Tente novamente."}
             </p>
           ) : isCarregando ? (
             <p className="px-1 py-2 text-sm text-muted-foreground">Buscando...</p>
@@ -65,15 +99,18 @@ export function LivroBusca() {
           ) : (
             <ul className="max-h-80 space-y-1 overflow-y-auto">
               {livros.map((livro) => (
-                <li
-                  key={livro.idExterno}
-                  className="flex items-center gap-3 rounded-lg p-1.5 hover:bg-muted/60"
-                >
-                  <Capa livro={livro} />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-primary">{livro.titulo}</p>
-                    <p className="truncate text-xs text-muted-foreground">{livro.autor}</p>
-                  </div>
+                <li key={livro.idExterno}>
+                  <button
+                    type="button"
+                    onClick={() => abrir(livro)}
+                    className="flex w-full items-center gap-3 rounded-lg p-1.5 text-left hover:bg-muted/60"
+                  >
+                    <Capa livro={livro} />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-primary">{livro.titulo}</p>
+                      <p className="truncate text-xs text-muted-foreground">{livro.autor}</p>
+                    </div>
+                  </button>
                 </li>
               ))}
             </ul>

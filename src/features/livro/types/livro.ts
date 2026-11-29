@@ -25,4 +25,6 @@ export type LivroBusca = {
   descricao: string | null;
   capa: string | null;
   categorias: string[];
+  isbn?: string[] | null;
+  anoPublicacao?: number | null;
 };

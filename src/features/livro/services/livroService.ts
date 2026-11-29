@@ -119,7 +119,11 @@ export async function excluirLivro(id: string): Promise<void> {
   await api.delete(`/api/books/${encodeURIComponent(id)}`);
 }
 
-export async function buscarLivros(q: string): Promise<LivroBusca[]> {
-  const response = await api.get<LivroBusca[]>("/api/integracoes/open-library", { params: { q } });
+export async function buscarLivros(q: string, signal?: AbortSignal): Promise<LivroBusca[]> {
+  const response = await api.get<LivroBusca[]>("/api/integracoes/open-library", {
+    params: { q },
+    signal,
+    timeout: 15000,
+  });
   return response.data;
 }

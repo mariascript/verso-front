@@ -1,6 +1,6 @@
 import api, { temApi } from "@/lib/api";
 
-const resenhas = [
+export const resenhasFicticias = [
   {
     id: "review-marina",
     authorName: "Marina",
@@ -26,7 +26,7 @@ const resenhas = [
 
 export async function getResenhas() {
   if (!temApi()) {
-    return resenhas;
+    return resenhasFicticias;
   }
 
   const response = await api.get("/api/reviews");

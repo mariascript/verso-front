@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
 import { buscarLivros } from "@/features/livro/services/livroService";
 
@@ -24,13 +25,17 @@ export function useBuscaLivros(texto: string) {
 
   const busca = useQuery({
     queryKey: ["livros", "busca", textoEsperado],
-    queryFn: () => buscarLivros(textoEsperado),
+    queryFn: ({ signal }) => buscarLivros(textoEsperado, signal),
     enabled: textoEsperado.length >= MINIMO_LETRAS,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   return {
     livros: busca.data ?? [],
-    isCarregando: textoEsperado.length >= MINIMO_LETRAS && busca.isFetching,
+    isCarregando:
+      texto.trim().length >= MINIMO_LETRAS && texto.trim() === textoEsperado && busca.isFetching,
     erro: busca.error,
+    tempoEsgotado: axios.isAxiosError(busca.error) && busca.error.code === "ECONNABORTED",
   };
 }
