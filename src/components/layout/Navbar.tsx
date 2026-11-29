@@ -20,6 +20,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { usuario, logout } = useAuthStore();
+  const links = usuario ? navLinks : navLinks.filter(({ href }) => href !== "/livros");
 
   function handleLogout() {
     logout();
@@ -47,7 +48,7 @@ export function Navbar() {
             aria-label="Navegação principal"
             className="hidden items-center gap-6 md:flex"
           >
-            {navLinks.map(({ label, href }) => {
+            {links.map(({ label, href }) => {
               const active =
                 href === "/"
                   ? pathname === "/"
