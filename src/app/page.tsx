@@ -1,17 +1,44 @@
 "use client";
 
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getLivrosEmAlta } from "@/features/livro/services/livroService";
 import { getListas } from "@/features/livro/services/listaService";
 import { getResenhas } from "@/features/livro/services/resenhaService";
 import { Footer } from "@/components/layout/Footer";
 import { BookGridSkeleton } from "@/features/livro/components/book-card-skeleton";
-import { BookShowcase } from "@/features/livro/components/book-showcase";
 import { ReviewsAndLists } from "@/features/livro/components/reviews-and-lists";
 import { TrendingBookCard } from "@/features/livro/components/trending-book-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`${className} ${visible ? "animate-fade-in-down" : "opacity-0"}`}>
+      {children}
+    </div>
+  );
+}
 
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
@@ -57,31 +84,28 @@ export default function Home() {
   return (
     <>
 
-      <main className="pt-18">
-        <section className="bg-surface">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-14 px-6 py-24 lg:grid-cols-2 lg:items-center lg:gap-24 lg:px-10 lg:py-32">
-            <div className="pb-4 lg:pb-8">
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">
-                Sua comunidade literária
-              </p>
-              <h1 className="mt-5 text-5xl leading-[1.05] font-bold text-primary lg:text-6xl">
-                Um lugar para as histórias que você lê.
-              </h1>
-              <p className="mt-5 text-lg text-primary/60">
-                Descubra livros, compartilhe leituras e encontre pessoas que leem com você.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg">
-                  <Link href="/cadastro">Criar conta</Link>
-                </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/explorar">Explorar livros</Link>
-                </Button>
-              </div>
-            </div>
+      <main>
+        <section className="hero-gradient">
+          <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 pb-24 pt-40 text-center lg:px-10 lg:pb-32 lg:pt-52">
+            <p className="animate-fade-in-down text-xs font-medium uppercase tracking-[0.2em] text-secondary">
+              Sua comunidade literária
+            </p>
 
-            <div className="flex justify-center lg:justify-end">
-              <BookShowcase />
+            <h1 className="animate-fade-in-down delay-1 mt-5 text-5xl leading-[1.05] font-bold text-primary lg:text-6xl">
+              Um lugar para as histórias que você lê.
+            </h1>
+
+            <p className="animate-fade-in-down delay-2 mt-5 max-w-xl text-lg text-primary/60">
+              Descubra livros, compartilhe leituras e encontre pessoas que leem com você.
+            </p>
+
+            <div className="animate-fade-in-down delay-3 mt-8 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/cadastro">Criar conta</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/explorar">Explorar livros</Link>
+              </Button>
             </div>
           </div>
         </section>
@@ -108,6 +132,33 @@ export default function Home() {
                 ))
               )}
             </div>
+          </div>
+        </section>
+
+        <section className="bg-background">
+          <div className="mx-auto max-w-[1440px] px-6 pb-20 lg:px-10 lg:pb-24">
+            <Reveal>
+              <div className="relative flex flex-col items-center overflow-hidden rounded-3xl bg-primary px-6 py-16 text-center lg:px-10 lg:py-24">
+                <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-secondary/25 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
+
+                <div className="relative flex flex-col items-center">
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">
+                    Uma frase para guardar
+                  </p>
+                  <span aria-hidden="true" className="mt-4 font-serif text-8xl leading-none text-secondary/60">
+                    “
+                  </span>
+                  <blockquote className="-mt-6 max-w-3xl font-serif text-4xl leading-tight text-primary-foreground lg:text-6xl">
+                    Só se vê bem com o coração. O essencial é invisível aos olhos.
+                  </blockquote>
+                  <div className="mt-8 h-px w-12 bg-secondary" />
+                  <p className="mt-6 text-sm text-primary-foreground/70">
+                    Antoine de Saint-Exupéry, O Pequeno Príncipe
+                  </p>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
 

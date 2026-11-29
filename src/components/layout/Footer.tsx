@@ -3,8 +3,7 @@ import Link from "next/link";
 
 const footerLinks = [
   { label: "Explorar", href: "/explorar" },
-  { label: "Comunidade", href: "#" },
-  { label: "Como funciona", href: "#" },
+  { label: "Comunidade", href: "/comunidade" },
   { label: "Entrar", href: "/login" },
 ];
 

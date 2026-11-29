@@ -13,7 +13,7 @@ const navLinks = [
   { label: "Início", href: "/" },
   { label: "Explorar", href: "/explorar" },
   { label: "Livros", href: "/livros" },
-  { label: "Comunidade", href: "#" },
+  { label: "Comunidade", href: "/comunidade" },
 ];
 
 export function Navbar() {
@@ -27,8 +27,8 @@ export function Navbar() {
     router.push("/login");
   }
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-18 border-b border-primary/10 bg-surface/80 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-8 px-6 lg:px-10">
+    <header className="fixed inset-x-0 top-4 z-50 px-4 lg:px-6">
+      <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-8 rounded-full border border-primary/10 bg-surface/80 px-5 shadow-sm backdrop-blur-md lg:px-6">
         <div className="flex items-center gap-8 xl:gap-10">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
