@@ -1,6 +1,6 @@
 import axios from "axios";
 import api, { temApi } from "@/lib/api";
-import type { LivroCard, LivroInput } from "@/features/livro/types/livro";
+import type { LivroBusca, LivroCard, LivroInput } from "@/features/livro/types/livro";
 
 const CHAVE_LIVROS = "verso-livros";
 
@@ -117,4 +117,9 @@ export async function excluirLivro(id: string): Promise<void> {
   }
 
   await api.delete(`/api/books/${encodeURIComponent(id)}`);
+}
+
+export async function buscarLivros(q: string): Promise<LivroBusca[]> {
+  const response = await api.get<LivroBusca[]>("/api/integracoes/open-library", { params: { q } });
+  return response.data;
 }
