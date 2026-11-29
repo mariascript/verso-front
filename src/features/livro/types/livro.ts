@@ -18,7 +18,6 @@ export type LivroInput = {
   tags: string[];
 };
 
-// Resultado da busca externa por título.
 export type LivroBusca = {
   idExterno: string;
   titulo: string;

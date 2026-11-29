@@ -3,12 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Search, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/features/usuario/store/authStore";
+import { LivroBusca } from "@/features/livro/components/livro-busca";
 
 const navLinks = [
   { label: "Início", href: "/" },
@@ -74,20 +73,7 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="hidden h-9 w-56 items-center gap-2 rounded-full border border-primary/10 bg-background px-3 text-primary/50 transition-colors focus-within:border-secondary lg:flex">
-            <Search className="size-4 shrink-0" aria-hidden="true" />
-            <Input
-              type="search"
-              placeholder="Buscar livros"
-              className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
-            />
-            <Badge
-              variant="outline"
-              className="h-5 shrink-0 border-primary/10 bg-surface px-1.5 text-[10px] leading-none text-primary/50"
-            >
-              ⌘ K
-            </Badge>
-          </label>
+          <LivroBusca />
 
           {usuario ? (
             <div className="flex items-center gap-2">
