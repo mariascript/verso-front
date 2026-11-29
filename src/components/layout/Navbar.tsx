@@ -12,7 +12,7 @@ import { useAuthStore } from "@/features/usuario/store/authStore";
 
 const navLinks = [
   { label: "Início", href: "/" },
-  { label: "Explorar", href: "#" },
+  { label: "Explorar", href: "/explorar" },
   { label: "Livros", href: "/livros" },
   { label: "Comunidade", href: "#" },
 ];

@@ -77,7 +77,7 @@ export default function Home() {
                   <Link href="/cadastro">Criar conta</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <a href="#">Explorar livros</a>
+                  <Link href="/explorar">Explorar livros</Link>
                 </Button>
               </div>
             </div>
