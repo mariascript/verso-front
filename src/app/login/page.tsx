@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,7 +32,6 @@ export default function LoginPage() {
 
   return (
     <>
-      <Navbar />
       <main className="min-h-screen bg-background pt-28 pb-20">
         <div className="mx-auto max-w-md rounded-3xl border border-primary/10 bg-surface p-8">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">

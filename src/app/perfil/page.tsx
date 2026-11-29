@@ -10,7 +10,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,7 +49,6 @@ export default function PerfilPage() {
 
   return (
     <>
-      <Navbar />
 
       <main className="flex-1 bg-background pb-16 pt-28 font-sans sm:pb-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">

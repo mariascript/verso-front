@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { criarLivro, getLivros } from "@/features/livro/services/livroService";
 import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { BookGridSkeleton } from "@/features/livro/components/book-card-skeleton";
 import { LivroForm } from "@/features/livro/components/livro-form";
 import { TrendingBookCard } from "@/features/livro/components/trending-book-card";
@@ -25,7 +24,6 @@ export default function Livros() {
 
   return (
     <>
-      <Navbar />
       <main className="pt-18">
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10 lg:py-24">

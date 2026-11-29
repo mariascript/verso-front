@@ -5,7 +5,6 @@ import { getLivrosEmAlta } from "@/features/livro/services/livroService";
 import { getListas } from "@/features/livro/services/listaService";
 import { getResenhas } from "@/features/livro/services/resenhaService";
 import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { BookGridSkeleton } from "@/features/livro/components/book-card-skeleton";
 import { BookShowcase } from "@/features/livro/components/book-showcase";
 import { ReviewsAndLists } from "@/features/livro/components/reviews-and-lists";
@@ -57,7 +56,6 @@ export default function Home() {
 
   return (
     <>
-      <Navbar />
 
       <main className="pt-18">
         <section className="bg-surface">

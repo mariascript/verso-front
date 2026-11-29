@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { BookGridSkeleton } from "@/features/livro/components/book-card-skeleton";
@@ -12,8 +12,8 @@ import { getLivros } from "@/features/livro/services/livroService";
 import { TagFilter } from "@/features/tag/components/TagFilter";
 import { getTags } from "@/features/tag/services/tagService";
 
-export default function Explorar() {
-  const [busca, setBusca] = useState("");
+function ExplorarConteudo({ q }: { q: string }) {
+  const [busca, setBusca] = useState(q);
   const [tag, setTag] = useState<string | null>(null);
   const livros = useQuery({ queryKey: ["livros", "todos"], queryFn: getLivros });
   const tags = useQuery({ queryKey: ["tags"], queryFn: getTags });
@@ -34,7 +34,6 @@ export default function Explorar() {
 
   return (
     <>
-      <Navbar />
       <main className="pt-18">
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10 lg:py-24">
@@ -93,5 +92,20 @@ export default function Explorar() {
       </main>
       <Footer />
     </>
+  );
+}
+
+function ExplorarComParametro() {
+  const params = useSearchParams();
+  const q = params.get("q") ?? "";
+
+  return <ExplorarConteudo key={q} q={q} />;
+}
+
+export default function Explorar() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background pt-18" aria-hidden="true" />}>
+      <ExplorarComParametro />
+    </Suspense>
   );
 }
