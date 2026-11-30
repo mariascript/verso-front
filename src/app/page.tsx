@@ -75,11 +75,12 @@ function ReviewsSkeleton() {
 
 export default function Home() {
   const livros = useQuery({ queryKey: ["livros"], queryFn: getLivrosEmAlta });
-  const resenhas = useQuery({ queryKey: ["resenhas"], queryFn: getResenhas });
-  const listas = useQuery({ queryKey: ["listas"], queryFn: getListas });
+  const resenhas = useQuery({ queryKey: ["resenhas"], queryFn: getResenhas, retry: false });
+  const listas = useQuery({ queryKey: ["listas"], queryFn: getListas, retry: false });
 
-  const carregando = livros.isPending || resenhas.isPending || listas.isPending;
-  const erro = livros.error || resenhas.error || listas.error;
+  const carregandoLivros = livros.isPending;
+  const carregandoComunidade = resenhas.isPending || listas.isPending;
+  const erroLivros = livros.error;
 
   return (
     <>
@@ -113,9 +114,9 @@ export default function Home() {
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
             <SectionHeader eyebrow="Nesta semana" title="Em alta esta semana" />
-            {erro ? <p className="mt-8 text-sm text-destructive">Aconteceu um erro: {erro.message}</p> : null}
+            {erroLivros ? <p className="mt-8 text-sm text-destructive">Aconteceu um erro: {erroLivros.message}</p> : null}
             <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-5">
-              {carregando ? (
+              {carregandoLivros ? (
                 <BookGridSkeleton />
               ) : (
                 (livros.data ?? []).map((book) => (
@@ -165,10 +166,13 @@ export default function Home() {
         <section className="bg-surface">
           <div className="mx-auto max-w-[1440px] px-6 py-20 lg:px-10 lg:py-24">
             <SectionHeader eyebrow="Da comunidade" title="Resenhas e Listas" />
-            {carregando ? (
+            {carregandoComunidade ? (
               <ReviewsSkeleton />
             ) : (
-              <ReviewsAndLists reviews={resenhas.data ?? []} lists={listas.data ?? []} />
+              <ReviewsAndLists
+                reviews={resenhas.isError ? [] : (resenhas.data ?? [])}
+                lists={listas.isError ? [] : (listas.data ?? [])}
+              />
             )}
           </div>
         </section>

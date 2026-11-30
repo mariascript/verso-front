@@ -1,6 +1,15 @@
+import axios from "axios";
 import api, { temApi } from "@/lib/api";
 
-export const resenhasFicticias = [
+type Resenha = {
+  id: string;
+  authorName: string;
+  body: string;
+  rating: number;
+  likeCount: number;
+};
+
+export const resenhasFicticias: Resenha[] = [
   {
     id: "review-marina",
     authorName: "Marina",
@@ -24,11 +33,18 @@ export const resenhasFicticias = [
   },
 ];
 
-export async function getResenhas() {
+export async function getResenhas(): Promise<Resenha[]> {
   if (!temApi()) {
     return resenhasFicticias;
   }
 
-  const response = await api.get("/api/reviews");
-  return response.data;
+  try {
+    const response = await api.get<Resenha[]>("/api/reviews");
+    return Array.isArray(response.data) ? response.data : [];
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return [];
+    }
+    throw error;
+  }
 }

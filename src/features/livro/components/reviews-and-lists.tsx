@@ -40,6 +40,9 @@ export function ReviewsAndLists({ reviews, lists }: { reviews: Review[]; lists: 
       <div className="min-w-0">
         <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Resenhas</h3>
         <div className="space-y-4">
+          {reviews.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Ainda não há resenhas para mostrar.</p>
+          ) : null}
           {reviews.map((review) => (
             <Card key={review.id} size="sm">
               <CardContent>
@@ -80,6 +83,9 @@ export function ReviewsAndLists({ reviews, lists }: { reviews: Review[]; lists: 
         </div>
         {ocultarListas ? null : (
           <div className="space-y-4">
+            {lists.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Ainda não há listas para mostrar.</p>
+            ) : null}
             {lists.map((list) => (
               <Card key={list.id} size="sm">
                 <CardContent className="flex items-center gap-4">
