@@ -1,6 +1,16 @@
-# Verso Front
+# Verso
 
-Front-end do Verso, comunidade literária construída com Next.js.
+O Verso é uma comunidade literária onde pessoas podem descobrir livros, acompanhar leituras, compartilhar resenhas e interagir com outros leitores.
+
+Este repositório contém o front-end da aplicação, desenvolvido com Next.js.
+
+## Integrantes
+
+- Maria de Fátima
+- Kamilly Kauany
+- Wanessa Santos
+- Lucas Tenorio
+- Gustavo Nicoletti
 
 ## Requisitos
 
