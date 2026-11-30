@@ -52,7 +52,11 @@ export async function cadastrarUsuario(dados: {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 400) {
-      throw new Error("E-mail já cadastrado.");
+      const mensagem = (error.response.data as { message?: string } | undefined)?.message;
+      if (mensagem) {
+        throw new Error(mensagem);
+      }
+      throw new Error("Não foi possível concluir o cadastro. Verifique os dados informados.");
     }
     throw new Error("Não foi possível concluir o cadastro.");
   }
@@ -138,7 +142,7 @@ export async function solicitarTokenRecuperacao(email: string): Promise<string> 
     return response.data.token;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
-      throw new Error("E-mail não encontrado.");
+      throw new Error("Não foi possível solicitar a recuperação de senha neste ambiente. Tente novamente mais tarde.");
     }
     throw new Error("Não foi possível solicitar a recuperação de senha.");
   }
@@ -175,8 +179,13 @@ export async function redefinirSenha(
   try {
     await api.post("/usuarios/redefinir-senha", { token, novaSenha });
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 400) {
-      throw new Error("Token inválido ou expirado.");
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 404) {
+        throw new Error("Não foi possível redefinir a senha neste ambiente. Tente novamente mais tarde.");
+      }
+      if (error.response?.status === 400) {
+        throw new Error("Token inválido ou expirado.");
+      }
     }
     throw new Error("Não foi possível redefinir a senha.");
   }
