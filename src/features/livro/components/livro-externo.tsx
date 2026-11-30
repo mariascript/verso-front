@@ -30,8 +30,8 @@ export function LivroExterno() {
   const queryClient = useQueryClient();
   const params = useSearchParams();
   const usuario = useAuthStore((state) => state.usuario);
-  const [authPronta, setAuthPronta] = useState(useAuthStore.persist.hasHydrated());
-  const [mensagem, setMensagem] = useState("");
+  const [authPronta, setAuthPronta] = useState(() => useAuthStore.persist.hasHydrated());
+  const [registrado, setRegistrado] = useState(false);
   const idExterno = params.get("idExterno");
   const titulo = params.get("titulo");
   const autor = params.get("autor");
@@ -41,11 +41,7 @@ export function LivroExterno() {
   const ano = params.get("ano");
   const isbn = params.get("isbn");
 
-  useEffect(() => {
-    const unsub = useAuthStore.persist.onFinishHydration(() => setAuthPronta(true));
-    if (useAuthStore.persist.hasHydrated()) setAuthPronta(true);
-    return unsub;
-  }, []);
+  useEffect(() => useAuthStore.persist.onFinishHydration(() => setAuthPronta(true)), []);
 
   const registrar = useMutation({
     mutationFn: () => {
@@ -67,9 +63,10 @@ export function LivroExterno() {
         anoPublicacao: Number.isNaN(anoPublicacao) ? null : anoPublicacao,
       });
     },
-    onSuccess: async () => {
+    onSuccess: async (livroImportado) => {
+      setRegistrado(true);
       await queryClient.invalidateQueries({ queryKey: ["livros"] });
-      setMensagem("Leitura registrada com sucesso.");
+      router.push(`/livros/${livroImportado.id}`);
     },
   });
 
@@ -128,7 +125,7 @@ export function LivroExterno() {
                   router.push("/login");
                   return;
                 }
-                setMensagem("");
+                setRegistrado(false);
                 registrar.reset();
                 registrar.mutate();
               }}
@@ -149,7 +146,7 @@ export function LivroExterno() {
               Quero ler
             </Button>
           </div>
-          {mensagem ? <p role="status" className="mt-3 text-sm text-primary">{mensagem}</p> : null}
+          {registrado ? <p role="status" className="mt-3 text-sm text-primary">Leitura registrada com sucesso.</p> : null}
           {registrar.error ? (
             <p role="alert" className="mt-3 text-xs text-destructive">
               {registrar.error.message}
