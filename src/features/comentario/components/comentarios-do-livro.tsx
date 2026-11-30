@@ -110,6 +110,7 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
               onChange={(event) => setBody(event.target.value)}
               placeholder="Escreva um comentário"
               rows={4}
+              maxLength={2000}
               className="min-h-24 rounded-2xl border-primary/10 bg-background px-4 py-3"
             />
             {erro ? <p className="text-sm text-destructive">{erro}</p> : null}
@@ -163,6 +164,7 @@ export function ComentariosDoLivro({ bookId }: { bookId: string }) {
                     value={textoEditado}
                     onChange={(event) => setTextoEditado(event.target.value)}
                     rows={3}
+                    maxLength={2000}
                     className="min-h-24 rounded-2xl border-primary/10 bg-background px-4 py-3"
                   />
                   <div className="flex items-center gap-2">

@@ -50,19 +50,20 @@ export async function addComentario(
   bookId: string,
   comentario: { authorName: string; body: string },
 ): Promise<Comentario> {
+  const body = comentario.body.trim();
   if (!temApi()) {
     const novo: Comentario = {
       id: crypto.randomUUID(),
       bookId,
       authorName: comentario.authorName.trim(),
-      body: comentario.body.trim(),
+      body,
       createdAt: new Date().toISOString(),
     };
     gravar([novo, ...ler()]);
     return novo;
   }
 
-  const response = await api.post<Comentario>(`/api/books/${bookId}/comments`, comentario);
+  const response = await api.post<Comentario>(`/api/books/${bookId}/comments`, { body });
   return response.data;
 }
 
