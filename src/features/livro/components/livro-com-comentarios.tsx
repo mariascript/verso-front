@@ -27,8 +27,7 @@ import { useAuthStore } from "@/features/usuario/store/authStore";
 export function LivroComComentarios({ bookId }: { bookId: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const usuario = useAuthStore((state) => state.usuario);
-  const [authPronta, setAuthPronta] = useState(useAuthStore.persist.hasHydrated());
+  const [authPronta, setAuthPronta] = useState(() => useAuthStore.persist.hasHydrated());
   const [editando, setEditando] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   const [mensagem, setMensagem] = useState("");
@@ -37,11 +36,7 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
     queryFn: () => getLivro(bookId),
   });
 
-  useEffect(() => {
-    const unsub = useAuthStore.persist.onFinishHydration(() => setAuthPronta(true));
-    if (useAuthStore.persist.hasHydrated()) setAuthPronta(true);
-    return unsub;
-  }, []);
+  useEffect(() => useAuthStore.persist.onFinishHydration(() => setAuthPronta(true)), []);
   const atualizar = useMutation({
     mutationFn: (input: Parameters<typeof atualizarLivro>[1]) => atualizarLivro(bookId, input),
     onSuccess: async () => {
@@ -134,9 +129,14 @@ export function LivroComComentarios({ bookId }: { bookId: string }) {
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">{livro.data.author}</p>
                   <h1 className="mt-3 font-serif text-4xl text-primary">{livro.data.title}</h1>
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    {livro.data.readers} leitores · nota {livro.data.rating} · {livro.data.reviews} resenhas
-                  </p>
+                  {(() => {
+                    const partes: string[] = [];
+                    if (livro.data.readers && livro.data.readers !== "0") partes.push(`${livro.data.readers} leitores`);
+                    if (livro.data.rating && livro.data.rating !== "-" && livro.data.rating !== "0") partes.push(`nota ${livro.data.rating}`);
+                    if (livro.data.reviews && livro.data.reviews !== "0") partes.push(`${livro.data.reviews} resenhas`);
+                    if (partes.length === 0) return null;
+                    return <p className="mt-3 text-sm text-muted-foreground">{partes.join(" · ")}</p>;
+                  })()}
                   {livro.data.tags?.length ? (
                     <ul aria-label="Tags do livro" className="mt-4 flex flex-wrap gap-2">
                       {livro.data.tags.map((tag) => (

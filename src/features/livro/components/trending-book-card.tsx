@@ -41,20 +41,34 @@ export function TrendingBookCard({
           )}
           <h2 className="mt-3 line-clamp-2 font-serif text-sm text-primary">{title}</h2>
           <p className="mt-1 truncate text-xs text-muted-foreground">{author}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <Users className="size-3" aria-hidden="true" />
-              {readers}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Star className="size-3 fill-accent text-accent" aria-hidden="true" />
-              {rating}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <MessageCircle className="size-3" aria-hidden="true" />
-              {reviews}
-            </span>
-          </div>
+          {(() => {
+            const temLeitores = readers && readers !== "0";
+            const temNota = rating && rating !== "-" && rating !== "0";
+            const temResenhas = reviews && reviews !== "0";
+            if (!temLeitores && !temNota && !temResenhas) return null;
+            return (
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                {temLeitores ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Users className="size-3" aria-hidden="true" />
+                    {readers}
+                  </span>
+                ) : null}
+                {temNota ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="size-3 fill-accent text-accent" aria-hidden="true" />
+                    {rating}
+                  </span>
+                ) : null}
+                {temResenhas ? (
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle className="size-3" aria-hidden="true" />
+                    {reviews}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })()}
           <Badge variant="secondary" className="mt-3 h-auto px-2.5 py-1 text-[11px]">
             Comentários
           </Badge>

@@ -27,9 +27,9 @@ export default function Livros() {
       <main className="pt-18">
         <section className="bg-background">
           <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-10 lg:py-24">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">Catálogo</p>
-            <h1 className="mt-3 text-4xl font-bold text-primary lg:text-5xl">Livros</h1>
-            <p className="mt-3 text-sm text-primary/60">Escolha um livro para ver as informações e os comentários.</p>
+            <p className="animate-fade-in-down text-xs font-medium uppercase tracking-[0.2em] text-secondary">Catálogo</p>
+            <h1 className="mt-3 animate-fade-in-down text-4xl font-bold text-primary delay-1 lg:text-5xl">Livros</h1>
+            <p className="mt-3 animate-fade-in-down text-sm text-primary/60 delay-2">Escolha um livro para ver as informações e os comentários.</p>
 
             <div className="mt-8">
               {criando ? (
